@@ -4,6 +4,17 @@ Newest entries at the top. Times in UTC. For each change, record **what**, **why
 
 ---
 
+## 2026-10-31 — Playbook applied to the live server by hand; vault encrypted; CI set up
+
+- *Why:* the playbook and CI/CD flow were merged but never run. Justas chose to apply on the live server (not reinstall), so nothing done by hand lingers. Issues [rmx-vps#14](https://github.com/rmx-lt/rmx-vps/issues/14) and [#15](https://github.com/rmx-lt/rmx-vps/issues/15).
+- *Done, in order:* (1) `export-vault.sh` collected the passwords and SSH host keys into `vault.yml`; (2) Justas encrypted it with Ansible Vault (the password only they know, in their password manager) and added `vault_ci_ssh_key` (public half); (3) the encrypted vault went in by PR [#18](https://github.com/rmx-lt/rmx-vps/pull/18), `main` was synced into `development` ([#19](https://github.com/rmx-lt/rmx-vps/pull/19)); (4) GitHub: branch rules for `development` and `production`, environment `production` with four secrets (`CI_SSH_KEY`, `CI_KNOWN_HOSTS`, `VAULT_PASSWORD`, `AGE_PUBLIC_KEY`); (5) on the server: `ansible-core` installed with apt, clone switched to `development`, `./bootstrap.sh --check --diff`, then `sudo ./bootstrap.sh`.
+- *Server changes:* 18 packages upgraded (incl. Docker), `snapd` removed, automatic reboot at 04:30 when needed, network-hardening sysctl file, `/root/.ssh/authorized_keys` removed, user `ci` + `/usr/local/sbin/rmx-ci` + sudoers rule, sshd settings in `sshd_config.d/00-rmx.conf` (keys only, no root login, `AllowUsers rmx deploy ci root@<dashboard IP>`), old sshd backups removed, fail2ban config, folder permissions of Caddy and Mosquitto tightened, Caddy and Mosquitto restarted. Result: 36 changed, 0 failed. Checked afterwards: key login works, ufw allows only 22/80/443/8883, all four containers up, `rmx.lt` and `api.rmx.lt` answer 200.
+- *Backup:* none of data (nothing real runs; the probe database was left untouched). The encrypted vault was kept as `~/vault.yml.bak-20261031` on the server (delete when no longer needed). The first CI deploy makes the usual encrypted backup before it applies.
+- *Not yet:* the first automatic deploy (merge of the `development` → `production` PR); the server clone follows `development` until then, `rmx-ci` switches it to `production` itself. [rmx-vps#17](https://github.com/rmx-lt/rmx-vps/issues/17): keep `ansible-core` installed through the `base` role.
+- *Undo:* per task, see the roles; to go back to the hand-built state reinstall the VPS and run `bootstrap.sh` (the vault keeps the same host keys and passwords). Lockout: provider dashboard terminal (root).
+
+---
+
 ## 2026-10-31 — Docs moved to the wiki
 
 - *Why:* knowledge lives in the [blade-of-grass wiki](Home) and tasks in issues on the [Blade of Grass project](https://github.com/orgs/rmx-lt/projects/1); the repo keeps only a short README. Issue [rmx-vps#13](https://github.com/rmx-lt/rmx-vps/issues/13), parent [blade-of-grass#4](https://github.com/rmx-lt/blade-of-grass/issues/4).
