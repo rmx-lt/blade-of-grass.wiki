@@ -2,6 +2,8 @@
 
 Start here. Facts marked "verified" were measured on the real board on 2026-10-19.
 
+Reusable board and chip facts (T-SIM7600 header pinout, free GPIOs, the ESP32-P4 board) live in the private ESP knowledge hub `jRmx0/esp-knowledge` (local `C:\Repos\esp-knowledge`, read its `INDEX.md`). Put new board or chip facts there; probe-specific knowledge stays on these `Modem-*` pages.
+
 | # | Page | Read it when you need… |
 |---|---|---|
 | 01 | [Modem-Board-Hardware](Modem-Board-Hardware) | pins, DIP switch, power, antennas, flash/PSRAM size, flashing tips |

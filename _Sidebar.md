@@ -8,6 +8,9 @@
 **Backend**
 - [Backend probe](Backend-Probe)
 
+**Mower**
+- [Mower hardware](Mower-Hardware)
+
 **Modem probe (LTE link)**
 - [Modem probe](Modem-Probe)
 - [Knowledge index](Modem-Knowledge)
