@@ -4,11 +4,20 @@ Newest entries at the top. Times in UTC. For each change, record **what**, **why
 
 ---
 
+## 2026-11-01 — Docker apt key task: clean `--check`
+
+- *Why:* in `--check` mode `get_url` does not download, compares the key file with an empty temp file (`checksum_src` `da39a3ee…` = SHA-1 of the empty string) and always reported changed; the key on the server was identical to Docker's. Issue [rmx-vps#21](https://github.com/rmx-lt/rmx-vps/issues/21).
+- *Changed:* `roles/docker/tasks/main.yml` fetches the key with `uri` (`check_mode: false`) and writes it with `copy`, which compares content; PR [#25](https://github.com/rmx-lt/rmx-vps/pull/25).
+- *Applied:* 2026-11-01 via PR [#27](https://github.com/rmx-lt/rmx-vps/pull/27), deploy run 41343032229 at commit `38a9227`: `--check` ok=72 changed=0, apply changed=0, smoke tests green.
+- *Undo:* revert the PR.
+
+---
+
 ## 2026-11-01 — `base` role keeps ansible-core installed
 
 - *Why:* CI deploys call `ansible-playbook` on the server, but only `bootstrap.sh` installed `ansible-core` (issue [rmx-vps#17](https://github.com/rmx-lt/rmx-vps/issues/17), PR [#22](https://github.com/rmx-lt/rmx-vps/pull/22)).
 - *Changed:* `ansible-core` and `python3-apt` added to "Packages the setup uses" in `roles/base/tasks/main.yml`; `purge_packages` only has `snapd`, so it does not remove them; `bootstrap.sh` unchanged. CI green: lint, container from empty twice, db-roundtrip.
-- *Applied:* 2026-11-01 via PR [#24](https://github.com/rmx-lt/rmx-vps/pull/24) (`development` → `production`), deploy run 41340896403 at commit `038ff82`: backup, check, apply and smoke tests green. Apply showed `changed=0` (both packages were already on the server). The `--check` step again showed only the Docker apt key false positive ([#21](https://github.com/rmx-lt/rmx-vps/issues/21)). Issues [#17](https://github.com/rmx-lt/rmx-vps/issues/17), [#23](https://github.com/rmx-lt/rmx-vps/issues/23).
+- *Applied:* 2026-11-01 via PR [#24](https://github.com/rmx-lt/rmx-vps/pull/24) (`development` → `production`), deploy run 41340896403 at commit `038ff82`: backup, check, apply and smoke tests green. Apply showed `changed=0` (both packages were already on the server). The `--check` step again showed only the Docker apt key false positive ([#21](https://github.com/rmx-lt/rmx-vps/issues/21)) (fixed 2026-11-01, see entry above). Issues [#17](https://github.com/rmx-lt/rmx-vps/issues/17), [#23](https://github.com/rmx-lt/rmx-vps/issues/23).
 - *Undo:* revert the PR; `ansible-core` stays installed unless removed with apt.
 
 ---
@@ -19,7 +28,7 @@ Newest entries at the top. Times in UTC. For each change, record **what**, **why
 - *Done, in order:* (1) `export-vault.sh` collected the passwords and SSH host keys into `vault.yml`; (2) Justas encrypted it with Ansible Vault (the password only they know, in their password manager) and added `vault_ci_ssh_key` (public half); (3) the encrypted vault went in by PR [#18](https://github.com/rmx-lt/rmx-vps/pull/18), `main` was synced into `development` ([#19](https://github.com/rmx-lt/rmx-vps/pull/19)); (4) GitHub: branch rules for `development` and `production`, environment `production` with four secrets (`CI_SSH_KEY`, `CI_KNOWN_HOSTS`, `VAULT_PASSWORD`, `AGE_PUBLIC_KEY`); (5) on the server: `ansible-core` installed with apt, clone switched to `development`, `./bootstrap.sh --check --diff`, then `sudo ./bootstrap.sh`.
 - *Server changes:* 18 packages upgraded (incl. Docker), `snapd` removed, automatic reboot at 04:30 when needed, network-hardening sysctl file, `/root/.ssh/authorized_keys` removed, user `ci` + `/usr/local/sbin/rmx-ci` + sudoers rule, sshd settings in `sshd_config.d/00-rmx.conf` (keys only, no root login, `AllowUsers rmx deploy ci root@<dashboard IP>`), old sshd backups removed, fail2ban config, folder permissions of Caddy and Mosquitto tightened, Caddy and Mosquitto restarted. Result: 36 changed, 0 failed. Checked afterwards: key login works, ufw allows only 22/80/443/8883, all four containers up, `rmx.lt` and `api.rmx.lt` answer 200.
 - *Backup:* none of data (nothing real runs; the probe database was left untouched). The encrypted vault was kept as `~/vault.yml.bak-20261031` on the server (delete when no longer needed). The first CI deploy makes the usual encrypted backup before it applies.
-- *First automatic deploy:* done, green (Actions run 41214634861, commit `c7d51f4`, PR [#20](https://github.com/rmx-lt/rmx-vps/pull/20)): backup, check, apply and smoke test passed. The server clone is now on `production`; merging to `production` deploys. Known false positive: the Docker apt key task shows `changed=1` in `--check` ([rmx-vps#21](https://github.com/rmx-lt/rmx-vps/issues/21)).
+- *First automatic deploy:* done, green (Actions run 41214634861, commit `c7d51f4`, PR [#20](https://github.com/rmx-lt/rmx-vps/pull/20)): backup, check, apply and smoke test passed. The server clone is now on `production`; merging to `production` deploys. Known false positive: the Docker apt key task shows `changed=1` in `--check` ([rmx-vps#21](https://github.com/rmx-lt/rmx-vps/issues/21)) (fixed 2026-11-01, see entry above).
 - *Still open:* [rmx-vps#17](https://github.com/rmx-lt/rmx-vps/issues/17) (see the 2026-11-01 entry). Restore test of the deploy backup artifact with the age key (artifact kept 7 days from 2026-10-31) and deleting `~/vault.yml.bak-20261031` on the server are Justas's.
 - *Undo:* per task, see the roles; to go back to the hand-built state reinstall the VPS and run `bootstrap.sh` (the vault keeps the same host keys and passwords). Lockout: provider dashboard terminal (root).
 
