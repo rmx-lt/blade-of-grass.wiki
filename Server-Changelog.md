@@ -4,11 +4,11 @@ Newest entries at the top. Times in UTC. For each change, record **what**, **why
 
 ---
 
-## 2026-11-01 — `base` role keeps ansible-core installed (merged to `development`, not deployed yet)
+## 2026-11-01 — `base` role keeps ansible-core installed
 
 - *Why:* CI deploys call `ansible-playbook` on the server, but only `bootstrap.sh` installed `ansible-core` (issue [rmx-vps#17](https://github.com/rmx-lt/rmx-vps/issues/17), PR [#22](https://github.com/rmx-lt/rmx-vps/pull/22)).
 - *Changed:* `ansible-core` and `python3-apt` added to "Packages the setup uses" in `roles/base/tasks/main.yml`; `purge_packages` only has `snapd`, so it does not remove them; `bootstrap.sh` unchanged. CI green: lint, container from empty twice, db-roundtrip.
-- *Applied:* nothing yet on the live server; arrives with the next `development` → `production` deploy.
+- *Applied:* 2026-11-01 via PR [#24](https://github.com/rmx-lt/rmx-vps/pull/24) (`development` → `production`), deploy run 41340896403 at commit `038ff82`: backup, check, apply and smoke tests green. Apply showed `changed=0` (both packages were already on the server). The `--check` step again showed only the Docker apt key false positive ([#21](https://github.com/rmx-lt/rmx-vps/issues/21)). Issues [#17](https://github.com/rmx-lt/rmx-vps/issues/17), [#23](https://github.com/rmx-lt/rmx-vps/issues/23).
 - *Undo:* revert the PR; `ansible-core` stays installed unless removed with apt.
 
 ---
