@@ -4,6 +4,17 @@ Newest entries at the top. Times in UTC. For each change, record **what**, **why
 
 ---
 
+## 2026-11-02 — Rebuild rehearsal: OS reinstalled, server rebuilt from the repo and a backup
+
+- *What:* the VPS was wiped with the provider's "Reinstall OS" (Ubuntu 24.04, same IP) and rebuilt from rmx-vps `production` (`f3ab0d5`): `bootstrap.sh` in the dashboard terminal (ok=96, failed=0), then `bootstrap.sh -e probe=on`, then `sudo rmx-ci restore` with the encrypted backup of the last deploy before the wipe (artifact `rmx-backup-f3ab0d5`, run 41459855024), downloaded and decrypted on the PC and copied to the server. Issue [rmx-vps#28](https://github.com/rmx-lt/rmx-vps/issues/28).
+- *Why:* prove the server can be rebuilt from code plus one backup.
+- *Result:* everything came back. The SSH host keys come from the vault, so `ssh rmx-vps` and CI's known_hosts kept working with no warning. The probe database, the Mosquitto store and the firmware images (`0.2.1`–`0.2.3`) were restored, the probe tag was set to `sha-5e6d9c2` from the backup, and Caddy got new Let's Encrypt certificates. Probe health 200, `/fw/probe/` 401 without login, MQTT TLS verifies. The probe device reconnected over MQTT by itself. Downtime about 14:25–16:05, most of it waiting for apt (below).
+- *Gaps found:*
+  - On the fresh image, apt was busy with the first-boot update, so `bootstrap.sh` stopped with "Could not get lock /var/lib/dpkg/lock-frontend". Its package step prints nothing for minutes, a dropped console session left one install running orphaned, and the next run hit that lock too. Wait for `pgrep -x apt-get` to be empty, then run it again.
+  - The probe first started on the older tag in the vault (`sha-57e4fab`); the restore then switched it to the live tag from the backup.
+- *Backup:* the deploy artifact named above (kept 7 days).
+- *Undo:* none needed; the old server no longer exists.
+
 ## 2026-11-02 — Mosquitto down after the 04:30 reboot; boot unit; Compose default names; restore fixes
 
 - *What happened:* the automatic reboot at 04:30 (unattended-upgrades) left `rmx-mosquitto-1` stopped. It exited by itself (code 0) during shutdown, before Docker's restart manager handled it, so Docker treated it as stopped by hand and didn't start it at boot, even with `restart: unless-stopped`. With no broker, probe-app couldn't resolve `mosquitto`, `/probe/health` returned 503, and the rmx-backend-probe production deploy (`sha-5e6d9c2`) failed its health check and rolled back. MQTT for devices was down from 04:30 to about 12:10. Issue [rmx-vps#37](https://github.com/rmx-lt/rmx-vps/issues/37).
