@@ -12,11 +12,11 @@
 | Domain | `rmx.lt` (`@` A → this IP; `api`, `mqtt`, `www` CNAME → `rmx.lt.`) |
 | Public ports | 22 (SSH), 80 + 443 (Caddy), 8883 (MQTT over TLS, Mosquitto). See [§10](#10-docker--services) |
 
-**This page** describes the current state; [Server-Changelog](Server-Changelog) gets one dated entry per change. The [rmx-vps repo](https://github.com/rmx-lt/rmx-vps) holds the config and code. [`config/`](https://github.com/rmx-lt/rmx-vps/tree/main/config) holds copies of the server's config files, pulled with the commands in [§9](#9-updating-this-repo). [`services/`](https://github.com/rmx-lt/rmx-vps/tree/main/services) holds the Docker Compose stack, run from the server clone (see [§10](#10-docker--services)).
+**This page** describes the current state; [Server-Changelog](Server-Changelog) gets one dated entry per change. The [rmx-vps repo](https://github.com/rmx-lt/rmx-vps) holds the config and code. [`config/`](https://github.com/rmx-lt/rmx-vps/tree/development/config) holds copies of the server's config files, pulled with the commands in [§9](#9-updating-this-repo). [`services/`](https://github.com/rmx-lt/rmx-vps/tree/development/services) holds the Docker Compose stack, run from the server clone (see [§10](#10-docker--services)).
 
 > No secrets in this repo: no passwords, private keys or tokens. `.gitignore` blocks common key files.
 
-**Setup as code:** [`ansible/`](https://github.com/rmx-lt/rmx-vps/tree/main/ansible) rebuilds this whole server from an empty Ubuntu 24.04 VPS with one command, and re-applies it safely later (see [§11](#11-setup-as-code-ansible)). The sections below remain the record of what the server is and how it got here.
+**Setup as code:** [`ansible/`](https://github.com/rmx-lt/rmx-vps/tree/development/ansible) rebuilds this whole server from an empty Ubuntu 24.04 VPS with one command, and re-applies it safely later (see [§11](#11-setup-as-code-ansible)). The sections below remain the record of what the server is and how it got here.
 
 ---
 
@@ -284,7 +284,7 @@ The server clone can also **push**, using a repo-only deploy key (see below). Pu
 ### Docker
 
 - Docker Engine **29.9.1** + Compose plugin **v5.6.0**, from Docker's official apt repo (not Ubuntu's `docker.io` package).
-  - Repo: `/etc/apt/sources.list.d/docker.sources` (copy in [`config/docker/`](https://github.com/rmx-lt/rmx-vps/tree/main/config/docker)), key `/etc/apt/keyrings/docker.asc`, fingerprint `9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88` (matches Docker's docs).
+  - Repo: `/etc/apt/sources.list.d/docker.sources` (copy in [`config/docker/`](https://github.com/rmx-lt/rmx-vps/tree/development/config/docker)), key `/etc/apt/keyrings/docker.asc`, fingerprint `9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88` (matches Docker's docs).
   - Updates arrive with the normal `sudo apt update && sudo apt upgrade`.
 - `/etc/docker/daemon.json`: container logs rotate at 10 MB × 3 files, so they can't fill the disk.
 - `docker` and `containerd` start at boot. Containers with `restart: unless-stopped` come back after a reboot.
@@ -376,7 +376,7 @@ Not public (reachable only by containers on `rmx_edge`): Mosquitto's plain MQTT 
 The LTE modem board ([rmx-mower-modem-probe](https://github.com/rmx-lt/rmx-mower-modem-probe), wiki [Modem-Probe → Firmware updates](Modem-Probe#firmware-updates-ota)) downloads new firmware from `https://api.rmx.lt/fw/probe/<version>.bin`.
 
 - Files: `services/caddy/firmware/` on the host → `/srv/fw` in Caddy, read-only. `firmware/probe/<version>.bin` is served as `/fw/probe/<version>.bin`. Range requests work (the device resumes dropped downloads); directories give 404, not a listing.
-- Login: HTTP basic auth, one login per device, in `services/caddy/private/fw-users.caddy` (server only, gitignored; template [`fw-users.caddy.example`](https://github.com/rmx-lt/rmx-vps/blob/main/services/caddy/fw-users.caddy.example)). Plain-text copies go in `caddy/private/credentials.txt` (root, `0600`). **The file must exist or Caddy won't start**; an empty file locks `/fw/` (401 for everyone). Tested with Caddy 2.11.2 (2026-10-22, locally): no login 401, wrong password 401, right one 200, `Range` 206, directory 404, missing users file = config error, empty file = 401.
+- Login: HTTP basic auth, one login per device, in `services/caddy/private/fw-users.caddy` (server only, gitignored; template [`fw-users.caddy.example`](https://github.com/rmx-lt/rmx-vps/blob/development/services/caddy/fw-users.caddy.example)). Plain-text copies go in `caddy/private/credentials.txt` (root, `0600`). **The file must exist or Caddy won't start**; an empty file locks `/fw/` (401 for everyone). Tested with Caddy 2.11.2 (2026-10-22, locally): no login 401, wrong password 401, right one 200, `Range` 206, directory 404, missing users file = config error, empty file = 401.
 - Trust: the images are signed with a key that exists only on the PC, and the device refuses an image with any other signature. The login only keeps casual downloads away, so a hacked server can't push its own firmware.
 - Upload: `tools\release.ps1` in rmx-mower-modem-probe (scp as rmx into `firmware/probe/`).
 
@@ -398,7 +398,7 @@ Then copy the password into the device's `sdkconfig` (`CONFIG_PROBE_OTA_PASSWORD
 ### Mosquitto (MQTT)
 
 - Image `eclipse-mosquitto:2.1-alpine` (2.1.2 when installed; there is no plain `2.1` tag); container `rmx-mosquitto-1`; `mem_limit: 64m` (it uses ~3.5 MB).
-- Listeners ([`config/mosquitto.conf`](https://github.com/rmx-lt/rmx-vps/blob/main/services/mosquitto/config/mosquitto.conf)):
+- Listeners ([`config/mosquitto.conf`](https://github.com/rmx-lt/rmx-vps/blob/development/services/mosquitto/config/mosquitto.conf)):
   - **8883**: MQTT over TLS, TLS 1.2 minimum (1.3 preferred), certificate for `mqtt.rmx.lt`. Published.
   - **1883**: plain MQTT for containers on `rmx_edge` (the app). Not published.
   - All: `allow_anonymous false`, logins from `data/auth/passwd`, rules from `data/auth/acl`.
@@ -416,7 +416,7 @@ Then copy the password into the device's `sdkconfig` (`CONFIG_PROBE_OTA_PASSWORD
 | `probe-app` | `probe/#` (read + write) | rmx-backend-probe server |
 | `probe-device` | write `probe/req/probe-device`; read `probe/res/probe-device`, `probe/events/#`, `probe/status/#` | The ESP32 LTE probe device ([rmx-mower-modem-probe](https://github.com/rmx-lt/rmx-mower-modem-probe)), password in its gitignored `sdkconfig` |
 
-The rules in [`config/acl`](https://github.com/rmx-lt/rmx-vps/blob/main/services/mosquitto/config/acl): `probe-app` and `probe-device` have explicit `user` entries; every login also gets `mower/<its username>/#` (`pattern readwrite mower/%u/#`). A new mower needs a login only, no ACL change. Planned topics: `mower/<id>/telemetry`, `mower/<id>/status` (retained, also the last-will), `mower/<id>/cmd`, `mower/<id>/cmd/ack`.
+The rules in [`config/acl`](https://github.com/rmx-lt/rmx-vps/blob/development/services/mosquitto/config/acl): `probe-app` and `probe-device` have explicit `user` entries; every login also gets `mower/<its username>/#` (`pattern readwrite mower/%u/#`). A new mower needs a login only, no ACL change. Planned topics: `mower/<id>/telemetry`, `mower/<id>/status` (retained, also the last-will), `mower/<id>/cmd`, `mower/<id>/cmd/ack`.
 
 How Mosquitto enforces it: a mower may **subscribe** to another mower's topic (the SUBSCRIBE is accepted), but no message from there is ever delivered to it. A **publish** to another mower's topic is dropped; with MQTT 5 and QoS 1 the client is told `Not authorized`.
 
@@ -452,7 +452,7 @@ The mower then connects to `mqtt.rmx.lt:8883` with TLS, username `mower-02` and 
 **How the certificate gets to Mosquitto (and survives renewals)**
 
 1. Caddy has an `mqtt.rmx.lt` site block, so it obtains the Let's Encrypt certificate and renews it automatically, about 30 days before it expires (so roughly every 60 days). It stores it root-only in `caddy/data/data/caddy/certificates/…/mqtt.rmx.lt/`.
-2. Mosquitto runs as uid 1883 and can't read that folder. The host script `/usr/local/sbin/rmx-mqtt-cert-sync` (source: [`cert-sync/`](https://github.com/rmx-lt/rmx-vps/tree/main/services/mosquitto/cert-sync)) checks that the cert and key belong together and compares them with Mosquitto's copy. Only if they changed does it copy them to `mosquitto/data/certs/` (owner 1883, key `0600`, written atomically) and send **SIGHUP** to Mosquitto. On SIGHUP Mosquitto reloads the certificate without dropping connected clients (tested on 2026-10-15 by swapping in a self-signed cert and back).
+2. Mosquitto runs as uid 1883 and can't read that folder. The host script `/usr/local/sbin/rmx-mqtt-cert-sync` (source: [`cert-sync/`](https://github.com/rmx-lt/rmx-vps/tree/development/services/mosquitto/cert-sync)) checks that the cert and key belong together and compares them with Mosquitto's copy. Only if they changed does it copy them to `mosquitto/data/certs/` (owner 1883, key `0600`, written atomically) and send **SIGHUP** to Mosquitto. On SIGHUP Mosquitto reloads the certificate without dropping connected clients (tested on 2026-10-15 by swapping in a self-signed cert and back).
 3. `rmx-mqtt-cert-sync.timer` runs the script twice a day (03:30 and 15:30 UTC, up to 30 min later), and 5 minutes after boot. It catches up after downtime.
 
 Why this way: no second ACME client (certbot) competing with Caddy for port 80, and Caddy's data stays root-only. Mosquitto gets a copy of only the one key it needs.
@@ -504,7 +504,7 @@ Check the certificates from the PC: `curl.exe -vI https://rmx.lt` (Windows curl 
 
 [rmx-backend-probe](https://github.com/rmx-lt/rmx-backend-probe) is a learning/diagnostic app and a full rehearsal of the production workflow: a Rust server plus a React page with a live table, CRUD over HTTPS REST, WSS and MQTT over WSS, logged to TimescaleDB. Its [Deployment](Backend-Probe#deployment) section is the contract this setup follows. The deploy setup below will be copied for the production app.
 
-**Containers** ([`services/probe/compose.yaml`](https://github.com/rmx-lt/rmx-vps/blob/main/services/probe/compose.yaml)), Compose profile `probe`, so a plain `docker compose up -d` leaves them alone:
+**Containers** ([`services/probe/compose.yaml`](https://github.com/rmx-lt/rmx-vps/blob/development/services/probe/compose.yaml)), Compose profile `probe`, so a plain `docker compose up -d` leaves them alone:
 
 | Container | Image | Networks | Memory | Notes |
 |---|---|---|---|---|
@@ -519,7 +519,7 @@ The whole probe uses about 50–70 MB of RAM while running (measured 2026-10-18:
 
 | File | Owner / mode | Contents |
 |---|---|---|
-| `probe/.env` | rmx, `0600` | `PROBE_DB_PASSWORD`, `PROBE_MQTT_PASSWORD`, and `PROBE_TAG=sha-…`, the deployed image (template: [`.env.example`](https://github.com/rmx-lt/rmx-vps/blob/main/services/probe/.env.example)). **Only the deploy script changes `PROBE_TAG`**: a deploy is just "rewrite that line + recreate probe-app". rmx owns the file because `docker compose` (run as rmx) must read it |
+| `probe/.env` | rmx, `0600` | `PROBE_DB_PASSWORD`, `PROBE_MQTT_PASSWORD`, and `PROBE_TAG=sha-…`, the deployed image (template: [`.env.example`](https://github.com/rmx-lt/rmx-vps/blob/development/services/probe/.env.example)). **Only the deploy script changes `PROBE_TAG`**: a deploy is just "rewrite that line + recreate probe-app". rmx owns the file because `docker compose` (run as rmx) must read it |
 | `probe/data/credentials.txt` | root, `0600` | Plain-text copies: the app login (user `probe`), DB password |
 | `mosquitto/data/credentials.txt` | root, `0600` | Also holds `probe-app` and `probe-device` |
 
@@ -572,9 +572,9 @@ GitHub Actions --ssh deploy@45.81.252.43 "sha-1234abc"--> forced command
 ```
 
 - **User `deploy`** (uid 1001): no password (locked), not in `sudo` or `docker`. Its shell is `/bin/bash` only because sshd runs forced commands through the login shell; it never gets an interactive shell.
-- **`/home/deploy/.ssh/authorized_keys`**: one key with `restrict,command="sudo -n /usr/local/sbin/rmx-deploy-probe \"$SSH_ORIGINAL_COMMAND\""` (template: [`deploy/authorized_keys.example`](https://github.com/rmx-lt/rmx-vps/blob/main/services/probe/deploy/authorized_keys.example)). `restrict` blocks the terminal and all forwarding; `command` replaces whatever the client asks to run. Tested: `id`, `sha-…; id`, no command and `-L` port forwarding are all refused.
-- **`/etc/sudoers.d/deploy`** ([source](https://github.com/rmx-lt/rmx-vps/blob/main/services/probe/deploy/sudoers-deploy)): `deploy` may run that one script as root, and only with an argument matching `^sha-[0-9a-f]{7}$`. Anything else is refused by sudo before the script runs ("a password is required").
-- **`/usr/local/sbin/rmx-deploy-probe`** ([source](https://github.com/rmx-lt/rmx-vps/blob/main/services/probe/deploy/rmx-deploy-probe.sh)): checks the tag again, takes a lock (one deploy at a time), pulls the image (a failed pull changes nothing), rewrites the `PROBE_TAG` line in `probe/.env` (atomically, keeping owner and mode), recreates `probe-app` and waits up to 90 s for `healthy`. If it isn't healthy, it writes the previous tag back, recreates again and exits 1, so the GitHub job fails. Old probe images are pruned after a good deploy. If the probe is **off**, it only records and pulls the tag; a deploy never turns the probe on. Tested: good deploy, unknown tag, and a rollback (DB stopped on purpose).
+- **`/home/deploy/.ssh/authorized_keys`**: one key with `restrict,command="sudo -n /usr/local/sbin/rmx-deploy-probe \"$SSH_ORIGINAL_COMMAND\""` (template: [`deploy/authorized_keys.example`](https://github.com/rmx-lt/rmx-vps/blob/development/services/probe/deploy/authorized_keys.example)). `restrict` blocks the terminal and all forwarding; `command` replaces whatever the client asks to run. Tested: `id`, `sha-…; id`, no command and `-L` port forwarding are all refused.
+- **`/etc/sudoers.d/deploy`** ([source](https://github.com/rmx-lt/rmx-vps/blob/development/services/probe/deploy/sudoers-deploy)): `deploy` may run that one script as root, and only with an argument matching `^sha-[0-9a-f]{7}$`. Anything else is refused by sudo before the script runs ("a password is required").
+- **`/usr/local/sbin/rmx-deploy-probe`** ([source](https://github.com/rmx-lt/rmx-vps/blob/development/services/probe/deploy/rmx-deploy-probe.sh)): checks the tag again, takes a lock (one deploy at a time), pulls the image (a failed pull changes nothing), rewrites the `PROBE_TAG` line in `probe/.env` (atomically, keeping owner and mode), recreates `probe-app` and waits up to 90 s for `healthy`. If it isn't healthy, it writes the previous tag back, recreates again and exits 1, so the GitHub job fails. Old probe images are pruned after a good deploy. If the probe is **off**, it only records and pulls the tag; a deploy never turns the probe on. Tested: good deploy, unknown tag, and a rollback (DB stopped on purpose).
 - **Log**: `/var/log/rmx-deploy-probe.log` (root:adm) and the journal: `sudo journalctl -t rmx-deploy-probe`.
 - **Deploy by hand** (as rmx): `sudo rmx-deploy-probe sha-1234abc`. Roll back the same way, with an older tag.
 - **GitHub side** (rmx-backend-probe → Settings → Secrets and variables → Actions): `DEPLOY_HOST` (`45.81.252.43`), `DEPLOY_SSH_KEY` (private key, exists only there), `DEPLOY_KNOWN_HOSTS` (this server's ed25519 host-key line, pinned: fingerprint in the table at the top). The job retries up to 3 times on SSH connection errors only (exit 255): new SSH connections to this VPS are sometimes dropped before they reach sshd.
@@ -615,7 +615,7 @@ Then on the server, replace the key part of the one line in `/home/deploy/.ssh/a
 
 ## 11. Setup as code (Ansible)
 
-[`ansible/`](https://github.com/rmx-lt/rmx-vps/tree/main/ansible) describes everything in §3–§10 as code: users, sshd, ufw, fail2ban, swap, unattended security updates, Docker, the Compose stack and its server-only files, cert-sync and the deploy script. Its secrets (SSH host keys, Mosquitto and probe passwords, `/fw/` logins, deploy key) are in `ansible/group_vars/all/vault.yml`, encrypted with Ansible Vault.
+[`ansible/`](https://github.com/rmx-lt/rmx-vps/tree/development/ansible) describes everything in §3–§10 as code: users, sshd, ufw, fail2ban, swap, unattended security updates, Docker, the Compose stack and its server-only files, cert-sync and the deploy script. Its secrets (SSH host keys, Mosquitto and probe passwords, `/fw/` logins, deploy key) are in `ansible/group_vars/all/vault.yml`, encrypted with Ansible Vault.
 
 ```bash
 # empty Ubuntu 24.04 VPS, as root (provider dashboard terminal):
