@@ -63,6 +63,8 @@ Run `--check --diff` now and then. A difference means somebody changed the serve
 
 Branches: `feat/*` → PR → `development` → PR → `production`. Both stable branches are protected (PR only, the CI checks must pass); the server follows `production`.
 
+Feature branches are named `feat/<issue#>-slug`, and are deleted when their PR is merged (the repo deletes them automatically).
+
 | When | What runs ([`ansible.yml`](https://github.com/rmx-lt/rmx-vps/blob/development/.github/workflows/ansible.yml), [`deploy.yml`](https://github.com/rmx-lt/rmx-vps/blob/development/.github/workflows/deploy.yml)) |
 |---|---|
 | every PR and push | syntax, ansible-lint, vault encrypted · `test/container-test.sh` builds the server from empty in a container, a second run must change nothing, `--check` must see a manual change · `test/db-roundtrip.sh` backs up and restores a throwaway TimescaleDB and a Mosquitto store |
