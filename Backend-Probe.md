@@ -374,9 +374,10 @@ itself, whatever `SQLX_OFFLINE` says.)
 2. **client**: `bun install --frozen-lockfile`, eslint, tsc, `bun test`, build.
 3. **integration**: `compose.dev.yaml` up, integration tests.
 4. **image**: after 1–3 pass, builds the Docker image (cached in the GitHub
-   Actions cache). On pull requests it is only built. On `main` it is pushed
-   as `sha-<short>` and `main`; on a `v*` tag as `X.Y.Z` and `X.Y`.
-5. **deploy**: a disabled placeholder (see below).
+   Actions cache). On pull requests and `development` it is only built. On
+   `production` it is pushed as `sha-<short>` and `production`; on a `v*` tag
+   as `X.Y.Z` and `X.Y`.
+5. **deploy**: only on `production`, sends the new tag to the VPS (see below).
 
 Dependabot (`.github/dependabot.yml`) opens weekly updates for cargo, the
 client (npm ecosystem: `package.json` + `bun.lock`), GitHub Actions and the
@@ -390,8 +391,8 @@ This is the contract the VPS side (repo `rmx-vps`) can rely on.
 
 | Tag | Meaning |
 |---|---|
-| `sha-<short>` | every push to `main` (deploy this one: immutable) |
-| `main` | latest `main` |
+| `sha-<short>` | every push to `production` (deploy this one: immutable) |
+| `production` | latest `production` |
 | `X.Y.Z`, `X.Y` | release tags `vX.Y.Z` |
 
 **Container:**
@@ -452,7 +453,7 @@ id is its login, e.g. `probe-device`. Its ACL needs: write
 route: browsers don't use MQTT. `MQTT_WS_URL` and `/probe/config.json` were
 removed (an old `MQTT_WS_URL` in the environment is ignored).
 
-**Deploy job:** every push to `main` deploys automatically. After the `image`
+**Deploy job:** every push to `production` deploys automatically (`feat/…` → PR → `development` → PR → `production`). After the `image`
 job, the `deploy` job in `ci.yml` connects over SSH as the VPS user `deploy`
 and sends only the tag `sha-<short>`. That user's key is restricted to one
 forced command, the script `rmx-deploy-probe` (source:

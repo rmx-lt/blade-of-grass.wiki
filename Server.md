@@ -287,7 +287,8 @@ The server clone can also **push**, using a repo-only deploy key (see below). Pu
   - Repo: `/etc/apt/sources.list.d/docker.sources` (copy in [`config/docker/`](https://github.com/rmx-lt/rmx-vps/tree/development/config/docker)), key `/etc/apt/keyrings/docker.asc`, fingerprint `9DC8 5822 9FC7 DD38 854A E2D8 8D81 803C 0EBF CD88` (matches Docker's docs).
   - Updates arrive with the normal `sudo apt update && sudo apt upgrade`.
 - `/etc/docker/daemon.json`: container logs rotate at 10 MB × 3 files, so they can't fill the disk.
-- `docker` and `containerd` start at boot. Containers with `restart: unless-stopped` come back after a reboot.
+- `docker` and `containerd` start at boot. Containers with `restart: unless-stopped` normally come back after a reboot. Because Docker can miss one (Mosquitto, 2026-11-02, see [Server-Changelog](Server-Changelog)), `rmx-stack.service` also runs `docker compose up -d --no-recreate` in `services/` at every boot. It never starts the probe.
+- Containers have Compose's default names, `rmx-<service>-1` (`rmx-caddy-1`, `rmx-mosquitto-1`, `rmx-probe-app-1`, `rmx-probe-db-1`). Scripts and commands use the service name through Compose (`cd /opt/rmx-vps/services && docker compose exec caddy …`), not the container name. Always run `docker compose` from `services/`: from a service folder it would start a second project.
 - `rmx` is in the `docker` group, so `docker …` works without `sudo`. (That group is effectively root, but `rmx` already has passwordless sudo.)
 
 ### ⚠️ Docker bypasses ufw — port policy
@@ -386,7 +387,7 @@ One-time setup (on the server; create the users file **before** restarting Caddy
 cd /opt/rmx-vps/services/caddy
 mkdir -p firmware/probe private
 P=$(openssl rand -base64 24 | tr -d '/+=' | cut -c1-32)
-H=$(docker exec rmx-caddy-1 caddy hash-password --plaintext "$P")   # from caddy/, compose would treat caddy/compose.yaml as its own project
+H=$(cd .. && docker compose exec -T caddy caddy hash-password --plaintext "$P")   # compose from services/, not from caddy/
 echo "probe-device $H" > private/fw-users.caddy
 echo "probe-device $P" | sudo tee private/credentials.txt >/dev/null; sudo chmod 600 private/credentials.txt; unset P H
 cd .. && docker compose up -d caddy        # new mounts: recreate the container
@@ -564,7 +565,7 @@ docker compose logs -f probe-app               # logs
 
 #### Auto-deploy (CD)
 
-Every push to `main` in rmx-backend-probe runs CI. After the image is pushed to GHCR, the `deploy` job sends **only the tag** over SSH:
+Every push to `production` in rmx-backend-probe deploys (pushes to `development` only build and test). After the image is pushed to GHCR, the `deploy` job sends **only the tag** over SSH:
 
 ```
 GitHub Actions --ssh deploy@45.81.252.43 "sha-1234abc"--> forced command

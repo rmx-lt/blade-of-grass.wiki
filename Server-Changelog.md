@@ -4,6 +4,18 @@ Newest entries at the top. Times in UTC. For each change, record **what**, **why
 
 ---
 
+## 2026-11-02 — Mosquitto down after the 04:30 reboot; boot unit; Compose default names; restore fixes
+
+- *What happened:* the automatic reboot at 04:30 (unattended-upgrades) left `rmx-mosquitto-1` stopped. It exited by itself (code 0) during shutdown, before Docker's restart manager handled it, so Docker treated it as stopped by hand and didn't start it at boot, even with `restart: unless-stopped`. With no broker, probe-app couldn't resolve `mosquitto`, `/probe/health` returned 503, and the rmx-backend-probe production deploy (`sha-5e6d9c2`) failed its health check and rolled back. MQTT for devices was down from 04:30 to about 12:10. Issue [rmx-vps#37](https://github.com/rmx-lt/rmx-vps/issues/37).
+- *By hand:* Mosquitto was started at about 12:10 and the probe deploy re-run (green, `sha-5e6d9c2` live). Lesson: run `docker compose` from `services/` (project `rmx`), never from `services/mosquitto/`, which creates a second project and a container `mosquitto-mosquitto-1`.
+- *Changed:*
+  - New `rmx-stack.service` (oneshot, after `docker.service`) runs `docker compose up -d --no-recreate` in `services/` at every boot, so a container Docker forgot gets started ([#38](https://github.com/rmx-lt/rmx-vps/pull/38), check-mode fix [#44](https://github.com/rmx-lt/rmx-vps/pull/44) for [#43](https://github.com/rmx-lt/rmx-vps/issues/43), probe stays off when off: [#48](https://github.com/rmx-lt/rmx-vps/pull/48) for [#47](https://github.com/rmx-lt/rmx-vps/issues/47)).
+  - Compose default container names everywhere: `probe-db`/`probe-app` lost `container_name` (they become `rmx-probe-db-1`/`rmx-probe-app-1` when next recreated). Scripts (`rmx-ci`, `rmx-deploy-probe`, `rmx-mqtt-cert-sync`, handlers, `probe-on`) address services through Compose by service name, never by container name ([#42](https://github.com/rmx-lt/rmx-vps/pull/42) for [#41](https://github.com/rmx-lt/rmx-vps/issues/41)). DNS names (`probe-db`, `probe-app`, `mosquitto`) are unchanged.
+  - `rmx-ci restore` also restores `caddy/firmware/` and deploys the probe tag from the backup's `probe/.env` ([#30](https://github.com/rmx-lt/rmx-vps/pull/30) for [#29](https://github.com/rmx-lt/rmx-vps/issues/29)).
+- *Applied:* deploys of PRs [#45](https://github.com/rmx-lt/rmx-vps/pull/45) (run 41449134922, includes [#40](https://github.com/rmx-lt/rmx-vps/pull/40); the first try of #40 failed at `--check` and changed nothing) and [#46](https://github.com/rmx-lt/rmx-vps/pull/46) (run 41457105374), all green. Test reboot at 13:49: `rmx-stack` ran at boot, all four containers up, probe health 200, MQTT TLS OK (Docker restarted Mosquitto itself that time, so the rescue case wasn't exercised).
+- *Backup:* the encrypted backup each deploy takes (Actions artifact).
+- *Undo:* revert the PRs; `sudo systemctl disable --now rmx-stack && sudo rm /etc/systemd/system/rmx-stack.service`.
+
 ## 2026-11-02 — Default branch `development`; `main` and old branches deleted
 
 - *Why:* `development` is where work lands; `production` is what the server follows. `main` was a third, unused branch.
