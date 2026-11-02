@@ -11,7 +11,7 @@ An empty Ubuntu 24.04 VPS becomes RMX-SERVER with one command. The playbook desc
 | `docker` | Docker Engine + Compose from Docker's apt repo (key fingerprint checked) |
 | `stack` | the clone in `/opt/rmx-vps`, the secrets of Caddy / Mosquitto / probe, cert-sync timer, deploy script, `docker compose up`, then a smoke test |
 
-Everything [Server](Server) §3–§10 did by hand is in these roles. Settings that aren't secret are in [`group_vars/all/vars.yml`](https://github.com/rmx-lt/rmx-vps/blob/main/ansible/group_vars/all/vars.yml); secrets are in `group_vars/all/vault.yml`, encrypted.
+Everything [Server](Server) §3–§10 did by hand is in these roles. Settings that aren't secret are in [`group_vars/all/vars.yml`](https://github.com/rmx-lt/rmx-vps/blob/development/ansible/group_vars/all/vars.yml); secrets are in `group_vars/all/vault.yml`, encrypted.
 
 ## The vault
 
@@ -26,7 +26,7 @@ git add group_vars/all/vault.yml && git commit -m "Vault" && git push
 ansible-vault edit group_vars/all/vault.yml           # change a value later
 ```
 
-Template with every field: [`group_vars/all/vault.yml.example`](https://github.com/rmx-lt/rmx-vps/blob/main/ansible/group_vars/all/vault.yml.example). Do not commit an unencrypted `vault.yml`: CI fails the pull request if the file doesn't start with `$ANSIBLE_VAULT`.
+Template with every field: [`group_vars/all/vault.yml.example`](https://github.com/rmx-lt/rmx-vps/blob/development/ansible/group_vars/all/vault.yml.example). Do not commit an unencrypted `vault.yml`: CI fails the pull request if the file doesn't start with `$ANSIBLE_VAULT`.
 
 ## Build a server from empty
 
@@ -61,9 +61,9 @@ Run `--check --diff` now and then. A difference means somebody changed the serve
 
 ## CI/CD (GitHub Actions)
 
-Branches: `feature/*` → PR → `development` → PR → `production`. Both stable branches are protected (PR only, the CI checks must pass); the server follows `production`.
+Branches: `feat/*` → PR → `development` → PR → `production`. Both stable branches are protected (PR only, the CI checks must pass); the server follows `production`.
 
-| When | What runs ([`ansible.yml`](https://github.com/rmx-lt/rmx-vps/blob/main/.github/workflows/ansible.yml), [`deploy.yml`](https://github.com/rmx-lt/rmx-vps/blob/main/.github/workflows/deploy.yml)) |
+| When | What runs ([`ansible.yml`](https://github.com/rmx-lt/rmx-vps/blob/development/.github/workflows/ansible.yml), [`deploy.yml`](https://github.com/rmx-lt/rmx-vps/blob/development/.github/workflows/deploy.yml)) |
 |---|---|
 | every PR and push | syntax, ansible-lint, vault encrypted · `test/container-test.sh` builds the server from empty in a container, a second run must change nothing, `--check` must see a manual change · `test/db-roundtrip.sh` backs up and restores a throwaway TimescaleDB and a Mosquitto store |
 | push to `production` | encrypted backup → `ansible --check --diff` → `ansible apply` (with its own smoke test) → smoke test from outside |
@@ -74,7 +74,7 @@ Branches: `feature/*` → PR → `development` → PR → `production`. Both sta
 
 **One-time setup (the maintainer):**
 
-1. Create branches `development` and `production` from `main`; protect them (Settings → Branches: require a PR and the `check`, `db-roundtrip` and `container` checks). Add a `production` environment (Settings → Environments) limited to the `production` branch.
+1. Create branches `development` and `production` from the initial commit; protect them (Settings → Branches: require a PR and the `check`, `db-roundtrip` and `container` checks). Add a `production` environment (Settings → Environments) limited to the `production` branch.
 2. `ssh-keygen -t ed25519 -N "" -C rmx-vps-ci -f ci_key`. Put the **public** half in the vault as `vault_ci_ssh_key`, the **private** half in the environment secret `CI_SSH_KEY`, then delete both files.
 3. `age-keygen -o age.key` on the PC: the public key (`age1…`) is the secret `AGE_PUBLIC_KEY`; keep `age.key` in the password manager.
 4. `VAULT_PASSWORD` = the Ansible Vault password; `CI_KNOWN_HOSTS` = `45.81.252.43 ` + the first two fields of `/etc/ssh/ssh_host_ed25519_key.pub`.

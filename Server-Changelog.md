@@ -4,6 +4,13 @@ Newest entries at the top. Times in UTC. For each change, record **what**, **why
 
 ---
 
+## 2026-11-02 — Default branch `development`; `main` and old branches deleted
+
+- *Why:* `development` is where work lands; `production` is what the server follows. `main` was a third, unused branch.
+- *Changed:* default branch of rmx-vps is now `development`; `main` and the old feature branches (all merged) deleted; feature branches are named `feat/<issue#>-slug` and are deleted automatically when their PR is merged (repo setting "Automatically delete head branches").
+- *Backup:* not needed (no server change); branch tips were recorded before deletion.
+- *Undo:* recreate a branch from `development`; change the default in Settings → Branches.
+
 ## 2026-11-01 — Docker apt key task: clean `--check`
 
 - *Why:* in `--check` mode `get_url` does not download, compares the key file with an empty temp file (`checksum_src` `da39a3ee…` = SHA-1 of the empty string) and always reported changed; the key on the server was identical to Docker's. Issue [rmx-vps#21](https://github.com/rmx-lt/rmx-vps/issues/21).
