@@ -119,7 +119,7 @@ Kconfig.projbuild   APN, MQTT user/password, HTTPS user/password (values in sdkc
 partitions.csv      16 MB layout with OTA slots
 ```
 
-Start from [`tools/ppp_smoke/main/ppp_smoke.c`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/main/tools/ppp_smoke/main/ppp_smoke.c).
+Start from [`tools/ppp_smoke/main/ppp_smoke.c`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/development/tools/ppp_smoke/main/ppp_smoke.c).
 
 MQTT client settings to start with:
 - `broker.address.uri = "mqtts://mqtt.rmx.lt:8883"`, `broker.verification.crt_bundle_attach = esp_crt_bundle_attach`

@@ -34,9 +34,9 @@ CN=api.rmx.lt / CN=mqtt.rmx.lt     ECDSA P-256 leaf, valid 2026-10-15 … 2027-0
 
 - Trust **ISRG Root X1** and **ISRG Root X2** (both are in ESP-IDF's cert bundle
   `cacrt_all.pem`; Root YE is not, which is fine because the server sends the cross-signs).
-  Copies: [`certs/isrg-root-x1.pem`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/main/certs/isrg-root-x1.pem),
-  [`certs/isrg-root-x2.pem`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/main/certs/isrg-root-x2.pem),
-  [`certs/rmx-ca-bundle.pem`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/main/certs/rmx-ca-bundle.pem) (both). openssl verifies both hosts with either root alone.
+  Copies: [`certs/isrg-root-x1.pem`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/development/certs/isrg-root-x1.pem),
+  [`certs/isrg-root-x2.pem`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/development/certs/isrg-root-x2.pem),
+  [`certs/rmx-ca-bundle.pem`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/development/certs/rmx-ca-bundle.pem) (both). openssl verifies both hosts with either root alone.
 - Verified on the device: mbedTLS + `esp_crt_bundle_attach` (PPP path) and the modem's
   TLS with `isrgx1.pem` (AT path) both validate the chain.
 - Since 0.2.3 the firmware's bundle is **only** `certs/rmx-ca-bundle.pem`

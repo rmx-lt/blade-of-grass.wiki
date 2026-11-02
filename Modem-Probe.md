@@ -29,7 +29,7 @@ python -I -u tools\serial_log.py COM6 120 --until SELF-TEST
 
 `sdkconfig` holds the passwords and is gitignored: never commit it.
 
-TLS trusts only ISRG Root X1 + X2 ([`certs/rmx-ca-bundle.pem`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/main/certs/rmx-ca-bundle.pem)), not
+TLS trusts only ISRG Root X1 + X2 ([`certs/rmx-ca-bundle.pem`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/development/certs/rmx-ca-bundle.pem)), not
 ESP-IDF's full Mozilla bundle. An `sdkconfig` made before 0.2.3 still has the full bundle:
 in menuconfig, *Component config → mbedTLS → Certificate Bundle*, set *Default certificate
 bundle options* to *Use no default certificates bundle* and enable *Add custom certificates
@@ -60,7 +60,7 @@ Needs the Mosquitto clients for Windows and `ssh rmx-vps`.
 The device downloads a new image over HTTPS into the spare app slot (`partitions.csv`: two
 4 MB slots), checks it, boots it, and keeps it only if it reaches the MQTT broker within
 `CONFIG_PROBE_OTA_CONFIRM_S` (300 s). Otherwise the previous image boots again. Code:
-[`main/ota.c`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/main/main/ota.c).
+[`main/ota.c`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/development/main/ota.c).
 
 - **Signed images.** OTA images must be signed with our RSA-3072 key (Secure Boot V2 scheme,
   `CONFIG_SECURE_SIGNED_APPS_NO_SECURE_BOOT`). The running firmware only accepts an update
@@ -112,4 +112,4 @@ certs/       ISRG Root X1/X2 PEMs (public CA roots for rmx.lt's Let's Encrypt ch
 
 ## License
 
-[Apache-2.0](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/main/LICENSE).
+[Apache-2.0](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/development/LICENSE).
