@@ -2,7 +2,7 @@
 
 A small learning and diagnostic project for **Blade of Grass**, an open-source
 robotic lawn mower. It rehearses the full production workflow of the future
-`rmx-backend` (Rust) and `rmx-client` (React + Bun) on a toy problem:
+`rmx-backend` (Go) and `rmx-client` (React + Bun) on a toy problem:
 
 > A web page with a live table `records(time, connection_type, value)` and full
 > CRUD over a selectable transport (**HTTPS REST** or **WSS**), plus the same
@@ -10,9 +10,11 @@ robotic lawn mower. It rehearses the full production workflow of the future
 > `rmx-mower-modem-probe`). Every change is logged to a TimescaleDB hypertable
 > and pushed live to every open page, whatever transport made it.
 
-The same stack as production: a Rust workspace (axum, sqlx, rumqttc, tokio), a
-TypeScript + React client on Bun's bundler, TimescaleDB, Mosquitto, GitHub
-Actions, images on GHCR.
+The same stack as production: a Go server (`net/http`, pgx, goose, paho.golang,
+coder/websocket), a TypeScript + React client on Bun's bundler, TimescaleDB,
+Mosquitto, GitHub Actions, images on GHCR. The probe was written in Rust first
+and ported to Go in November 2026, when the backend language was decided
+(rmx-backend-probe#24).
 
 ## Contents
 
@@ -39,9 +41,9 @@ This is the production layout: **browsers never speak MQTT**. Only devices
 Caddy only renews the certificate Mosquitto uses. Browsers talk to the server
 over HTTPS and its WebSocket, with their session.
 
-- **One records service** (`crates/probe-server/src/records.rs`) does every
+- **One records service** (`internal/records`) does every
   create/update/delete in a transaction that also appends to `record_events`,
-  then broadcasts a `ChangeEvent` in-process (a tokio `broadcast` channel).
+  then broadcasts a `ChangeEvent` in-process (a small hub; a subscriber that falls 256 events behind is dropped, and a WebSocket then closes with 1013 so the page reconnects and lists again).
 - **HTTPS**: REST under `/probe/api/records`.
 - **WSS**: `/probe/ws`, JSON request/response with a `request_id`, plus
   server-pushed change events.
@@ -56,7 +58,10 @@ over HTTPS and its WebSocket, with their session.
 
 ### Database
 
-Migrations: `crates/probe-server/migrations/` (sqlx, run at server start).
+Migrations: `migrations/` (goose, embedded in the binary, run at server start).
+A database the earlier Rust version migrated with sqlx is adopted on the first
+start: its versions are copied from `_sqlx_migrations` into goose's table, which
+stays, so nothing runs twice.
 
 | Table | Kind | Columns |
 |---|---|---|
@@ -82,16 +87,18 @@ them, and the event log drops them with its chunks after 7 days, but
 
 ### Wire protocol
 
-All types are defined once in Rust (`crates/probe-protocol`) and exported to
-TypeScript with [ts-rs](https://github.com/Aleph-Alpha/ts-rs) into
-`client/src/generated/`.
+All types are defined once in Go (`internal/protocol`) and generated for
+TypeScript by `cmd/gen-ts` into `client/src/generated/`, one file per type.
 
-**Why ts-rs, and why committed:** the Rust types are the single source of truth,
-and the compiler checks the client against them. The generated files are
-committed so the client builds without a Rust toolchain (the Bun stage in the
+**Why generated, and why committed:** the Go types are the single source of
+truth. Structs and enums are read by reflection and the doc comments from the
+source; unions (`Request`, `RpcResult`, `RpcData`, `ChangeEvent`,
+`ServerMessage`) come from the table in `internal/protocol/union.go`, which also
+drives the JSON codec, so the two cannot drift apart. The generated files are
+committed so the client builds without a Go toolchain (the Bun stage in the
 Dockerfile, the client CI job). CI regenerates them and fails if the committed
-copy is stale. After changing a type: `cargo test -p probe-protocol`, then
-commit the changed files.
+copy is stale. After changing a type: `go run ./cmd/gen-ts`, then commit the
+changed files.
 
 REST:
 
@@ -226,9 +233,9 @@ process list.
 
 ```powershell
 # Local development (DATABASE_URL comes from .env):
-cargo run -p probe-server -- create-user alice      # asks for the password
-cargo run -p probe-server -- set-password alice     # new password, ends all sessions
-cargo run -p probe-server -- delete-user alice      # also deletes the sessions
+go run ./cmd/probe-server create-user alice      # asks for the password
+go run ./cmd/probe-server set-password alice     # new password, ends all sessions
+go run ./cmd/probe-server delete-user alice      # also deletes the sessions
 ```
 
 On the VPS, inside the running container (distroless: no shell, so the
@@ -244,25 +251,28 @@ Usernames: 1–32 characters `a-z 0-9 . _ -`, case-insensitive. Passwords:
 ## Repository layout
 
 ```
-Cargo.toml, rust-toolchain.toml   Rust workspace, pinned stable toolchain (edition 2024)
-crates/probe-protocol/            wire types (serde + ts-rs), MQTT topic helpers
-crates/probe-server/              the server: config, records service, http, ws, mqtt, auth
-  migrations/                     sqlx migrations
-  tests/integration.rs            tests against real TimescaleDB + Mosquitto
-.sqlx/                            offline query data for sqlx (no DB needed to build)
+go.mod, go.sum                    Go module (go 1.26), staticcheck pinned as a tool
+cmd/probe-server/                 main: server, healthcheck, user commands
+cmd/gen-ts/                       TypeScript type generator
+internal/protocol/                wire types, union codec, MQTT topic helpers
+internal/{config,apperr,clientip,db}/  settings, errors, client IP, connection + migrations
+internal/auth/                    passwords, sessions, rate limit, login routes, Origin check
+internal/records/                 records service and the event hub
+internal/server/                  routes, ws, mqtt, start/stop; integration_test.go
+migrations/                       goose SQL migrations (embedded)
 client/                           React 19 + TS on Bun (same toolchain as blade-terminal)
   public/index.html               HTML entry (Bun HTML import)
   server/index.ts                 dev server: HMR + proxy to probe-server
   scripts/build.ts                production build → dist/
-  src/generated/                  ts-rs output (do not edit)
+  src/generated/                  generated by cmd/gen-ts (do not edit)
 compose.dev.yaml, dev/mosquitto/  local/CI stack: TimescaleDB + Mosquitto
-Dockerfile                        multi-stage: bun build + cargo build → distroless
+Dockerfile                        multi-stage: bun build + go build → distroless/static
 .github/                          CI workflow, Dependabot
 ```
 
 ## Local development
 
-You need Docker Desktop, Rust (rustup), and Bun. No Node or npm.
+You need Docker Desktop, Go (the version in `go.mod`), and Bun. No Node or npm.
 
 ```powershell
 # 1. Settings: dev-only passwords for the local stack.
@@ -272,7 +282,7 @@ Copy-Item .env.example .env
 docker compose -f compose.dev.yaml up -d --wait
 
 # 3. The server (reads .env, runs migrations, listens on 127.0.0.1:8080).
-cargo run -p probe-server
+go run ./cmd/probe-server
 
 # 4. The client dev server, in a second terminal.
 cd client
@@ -284,7 +294,7 @@ Create a login once (the dev database keeps it), then open
 <http://localhost:3000/probe/> and log in:
 
 ```powershell
-cargo run -p probe-server -- create-user dev     # any password of 12+ characters
+go run ./cmd/probe-server create-user dev     # any password of 12+ characters
 ```
 
 To try MQTT like a device, use any MQTT client on `127.0.0.1:11883` as
@@ -332,15 +342,16 @@ Then open <http://localhost:8080/probe/>.
 
 | What | Command |
 |---|---|
-| Format | `cargo fmt --all --check` |
-| Lint | `cargo clippy --workspace --all-targets --all-features -- -D warnings` |
-| Unit tests (+ regenerates TS types) | `cargo test --workspace` |
-| Integration tests (needs the compose stack and `.env`) | `cargo test -p probe-server --features integration-tests --test integration` |
+| Format | `gofmt -l .` (prints nothing when formatted) |
+| Lint | `go vet ./...` and `go tool staticcheck ./...` |
+| Unit tests | `go test -race ./...` |
+| Integration tests (needs the compose stack and `.env`) | `go test -tags integration -count=1 ./...` |
+| Regenerate TS types | `go run ./cmd/gen-ts` |
 | Client lint / types / tests / build | `cd client; bun run lint; bun run typecheck; bun test; bun run build` |
 
-The integration tests start the real server on a random port; `#[sqlx::test]`
-gives each test a fresh migrated database, and each test uses its own MQTT
-topic prefix, so they run in parallel. They cover REST, WSS and MQTT CRUD,
+The integration tests (`internal/server/integration_test.go`) start the real
+server on a random port; each test creates a fresh migrated database, and uses
+its own MQTT topic prefix, so they run in parallel. They cover REST, WSS and MQTT CRUD,
 cross-transport live events, health, the `record_events` log,
 the retained server status and graceful shutdown, and the login: wrong
 password and unknown user, protected routes (REST, WebSocket)
@@ -348,29 +359,14 @@ without, with a forged and with a duplicated cookie, expired and idle
 sessions, logout and "log out everywhere", password change, session
 fixation, foreign `Origin`s (REST, login, WebSocket) and the rate limit.
 
-**Compile-time query checks.** sqlx checks every `query!` macro while
-compiling. `.env.example` sets `SQLX_OFFLINE=true`, so local builds, Docker and
-CI all use the committed query data in `.sqlx/` and need no running database
-(a fresh database has no tables until the server's migrations run, so an online
-check would fail on a fresh clone anyway).
-
-**After adding or changing a SQL query** the build fails with "no cached data
-for this query". Refresh the data (needs the stack and a migrated database:
-run the server once, or `sqlx migrate run --source crates/probe-server/migrations`):
-
-```powershell
-cargo install sqlx-cli --no-default-features --features postgres,rustls   # once
-cargo sqlx prepare --workspace -- --all-targets --all-features
-```
-
-and commit `.sqlx/`. (`cargo sqlx prepare` checks against the live database
-itself, whatever `SQLX_OFFLINE` says.)
+**Queries** are plain SQL strings checked at run time by the integration tests,
+so after changing one, run them.
 
 ## CI/CD
 
 `.github/workflows/ci.yml`, on every pull request and push:
 
-1. **rust**: fmt, clippy (`-D warnings`), unit tests, TS types up to date.
+1. **go**: gofmt, `go vet`, staticcheck, `go test -race`, TS types up to date.
 2. **client**: `bun install --frozen-lockfile`, eslint, tsc, `bun test`, build.
 3. **integration**: `compose.dev.yaml` up, integration tests.
 4. **image**: after 1–3 pass, builds the Docker image (cached in the GitHub
@@ -379,7 +375,7 @@ itself, whatever `SQLX_OFFLINE` says.)
    as `X.Y.Z` and `X.Y`.
 5. **deploy**: only on `production`, sends the new tag to the VPS (see below).
 
-Dependabot (`.github/dependabot.yml`) opens weekly updates for cargo, the
+Dependabot (`.github/dependabot.yml`) opens weekly updates for Go modules, the
 client (npm ecosystem: `package.json` + `bun.lock`), GitHub Actions and the
 Dockerfile's base images.
 
@@ -402,8 +398,10 @@ This is the contract the VPS side (repo `rmx-vps`) can rely on.
 - Runs as uid **65532** (distroless `nonroot`), no shell. Needs no volumes.
 - `HEALTHCHECK` built in (`/app/probe-server healthcheck` → `GET /probe/health`).
 - Stops cleanly on SIGTERM (closes WebSockets, publishes MQTT `offline`).
-- Memory: a few MB at idle; a login briefly needs ~20 MB more (Argon2, one at
-  a time). `mem_limit: 64m` is enough.
+- Memory: about 15 MB at idle; a login briefly needs ~20 MB more (Argon2, one at
+  a time). `mem_limit: 64m` is enough: the image sets `GOMEMLIMIT=40MiB` so the
+  Go garbage collector gives memory back early (measured about 35 MiB with 30
+  parallel logins).
 - Networks: `backend` (database) and `edge` (Mosquitto, Caddy).
 
 **Environment:**
@@ -416,7 +414,7 @@ This is the contract the VPS side (repo `rmx-vps`) can rely on.
 | `MQTT_USERNAME` | yes | `probe-app` | ACL: `probe/#` |
 | `MQTT_PASSWORD` | yes | (secret, server-side `.env`) | never logged |
 | `ALLOWED_ORIGINS` | **yes** | `https://api.rmx.lt` | comma-separated origins of the page. Others can't log in, change data or open the WebSocket (403). The server doesn't start without it |
-| `RUST_LOG` | no | `info` | default `info` |
+| `LOG_LEVEL` | no | `info` | `debug`, `info`, `warn` or `error`. The Rust version's `RUST_LOG` is ignored |
 | `BIND_ADDR` | no | `0.0.0.0:8080` | already set in the image |
 | `MQTT_CLIENT_ID` | no | `probe-server` | must be unique on the broker |
 | `MQTT_TOPIC_PREFIX` | no | `probe` | |

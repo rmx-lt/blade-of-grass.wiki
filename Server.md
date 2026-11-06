@@ -503,7 +503,7 @@ Check the certificates from the PC: `curl.exe -vI https://rmx.lt` (Windows curl 
 
 ### Probe (rmx-backend-probe)
 
-[rmx-backend-probe](https://github.com/rmx-lt/rmx-backend-probe) is a learning/diagnostic app and a full rehearsal of the production workflow: a Rust server plus a React page with a live table, CRUD over HTTPS REST, WSS and MQTT over WSS, logged to TimescaleDB. Its [Deployment](Backend-Probe#deployment) section is the contract this setup follows. The deploy setup below will be copied for the production app.
+[rmx-backend-probe](https://github.com/rmx-lt/rmx-backend-probe) is a learning/diagnostic app and a full rehearsal of the production workflow: a Go server plus a React page with a live table, CRUD over HTTPS REST, WSS and MQTT over WSS, logged to TimescaleDB. Its [Deployment](Backend-Probe#deployment) section is the contract this setup follows. The deploy setup below will be copied for the production app.
 
 **Containers** ([`services/probe/compose.yaml`](https://github.com/rmx-lt/rmx-vps/blob/development/services/probe/compose.yaml)), Compose profile `probe`, so a plain `docker compose up -d` leaves them alone:
 

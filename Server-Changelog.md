@@ -4,6 +4,14 @@ Newest entries at the top. Times in UTC. For each change, record **what**, **why
 
 ---
 
+## 2026-11-06 — Probe server rewritten in Go (prepared, deploys with the next `production` merge)
+
+- *What:* the rmx-backend-probe server is ported from Rust to Go ([rmx-backend-probe#24](https://github.com/rmx-lt/rmx-backend-probe/issues/24), [PR #25](https://github.com/rmx-lt/rmx-backend-probe/pull/25)). Same image name, port, environment variables, `/app/probe-server healthcheck` and routes, so the rmx-vps playbook is unchanged. This entry covers the deploy that follows when `development` is merged into `production`; until then the VPS still runs `sha-5e6d9c2` (Rust).
+- *Why:* the production backend will be Go (decided 2026-11-02); the probe rehearses that stack first.
+- *Differences on the server:* the image is a static Go binary (26 MB) on `distroless/static` with `GOMEMLIMIT=40MiB` (the container keeps `mem_limit: 64m`); log level comes from `LOG_LEVEL`, and the playbook's `RUST_LOG: info` is now ignored (harmless, can be removed); the server's MQTT client speaks MQTT 5 (Mosquitto serves both versions); migrations now run with goose, and the existing probe database is adopted on the first start (the old `_sqlx_migrations` table stays).
+- *Backup:* the nightly `rmx-ci` backup / the deploy artifact of the last deploy; the schema is unchanged, so no data migration happens.
+- *Undo:* `sudo rmx-deploy-probe sha-5e6d9c2` runs the Rust image again. It works on the same database, because the old table is kept and no schema change is part of this rewrite.
+
 ## 2026-11-02 — Rebuild rehearsal: OS reinstalled, server rebuilt from the repo and a backup
 
 - *What:* the VPS was wiped with the provider's "Reinstall OS" (Ubuntu 24.04, same IP) and rebuilt from rmx-vps `production` (`f3ab0d5`): `bootstrap.sh` in the dashboard terminal (ok=96, failed=0), then `bootstrap.sh -e probe=on`, then `sudo rmx-ci restore` with the encrypted backup of the last deploy before the wipe (artifact `rmx-backup-f3ab0d5`, run 41459855024), downloaded and decrypted on the PC and copied to the server. Issue [rmx-vps#28](https://github.com/rmx-lt/rmx-vps/issues/28).

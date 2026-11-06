@@ -9,8 +9,8 @@ This wiki holds the project's knowledge. Work is planned in issues on the **[Bla
 | Part | Repo | What it is | Wiki |
 |---|---|---|---|
 | **rmx-server** | [rmx-vps](https://github.com/rmx-lt/rmx-vps) | Server infrastructure: hardened Ubuntu VPS, Docker Compose, Caddy (HTTPS, secure WebSockets), Mosquitto (MQTT over TLS) | [Server](Server) · [Ansible](Server-Ansible) · [Changelog](Server-Changelog) |
-| | [rmx-backend-probe](https://github.com/rmx-lt/rmx-backend-probe) | Learning / diagnostic Rust service: a minimal MQTT → Postgres → HTTP/WSS stack that rehearses the backend toolchain and tests the server end to end | [Backend-Probe](Backend-Probe) |
-| | [rmx-backend](https://github.com/rmx-lt/rmx-backend) | Production Rust backend: telemetry ingest, TimescaleDB storage, REST/WebSocket API, serves rmx-client | — |
+| | [rmx-backend-probe](https://github.com/rmx-lt/rmx-backend-probe) | Learning / diagnostic Go service: a minimal MQTT → Postgres → HTTP/WSS stack that rehearses the backend toolchain and tests the server end to end | [Backend-Probe](Backend-Probe) |
+| | [rmx-backend](https://github.com/rmx-lt/rmx-backend) | Production Go backend: telemetry ingest, TimescaleDB storage, REST/WebSocket API, serves rmx-client | — |
 | **rmx-mower** | [rmx-mower](https://github.com/rmx-lt/rmx-mower) | Mower firmware on the ESP32-P4 board: sensors, motion and blade control, safety | [Mower-Hardware](Mower-Hardware) |
 | | [rmx-mower-modem](https://github.com/rmx-lt/rmx-mower-modem) | Comms firmware on the modem board: LTE, MQTT link to the server, link to the P4 | [Mower-Hardware](Mower-Hardware) |
 | | [rmx-mower-modem-probe](https://github.com/rmx-lt/rmx-mower-modem-probe) | Learning / diagnostic firmware for the mower's LTE link: ESP32 + SIM7600G-H talking MQTT over TLS and HTTPS to the backend probe | [Modem-Probe](Modem-Probe) · [Knowledge](Modem-Knowledge) |
@@ -28,7 +28,7 @@ flowchart LR
     subgraph server["rmx-server (VPS)"]
         caddy["Caddy<br/>HTTPS · WSS :443"]
         mqtt["Mosquitto<br/>MQTT over TLS :8883"]
-        backend["rmx-backend<br/>(Rust)"]
+        backend["rmx-backend<br/>(Go)"]
         db[("TimescaleDB")]
     end
 
