@@ -4,9 +4,9 @@ Newest entries at the top. Times in UTC. For each change, record **what**, **why
 
 ---
 
-## 2026-11-06 — Probe server rewritten in Go (prepared, deploys with the next `production` merge)
+## 2026-11-06 — Probe server rewritten in Go (applied)
 
-- *What:* the rmx-backend-probe server is ported from Rust to Go ([rmx-backend-probe#24](https://github.com/rmx-lt/rmx-backend-probe/issues/24), [PR #25](https://github.com/rmx-lt/rmx-backend-probe/pull/25)). Same image name, port, environment variables, `/app/probe-server healthcheck` and routes, so the rmx-vps playbook is unchanged. This entry covers the deploy that follows when `development` is merged into `production`; until then the VPS still runs `sha-5e6d9c2` (Rust).
+- *What:* the rmx-backend-probe server is ported from Rust to Go ([rmx-backend-probe#24](https://github.com/rmx-lt/rmx-backend-probe/issues/24), [PR #25](https://github.com/rmx-lt/rmx-backend-probe/pull/25)). Same image name, port, environment variables, `/app/probe-server healthcheck` and routes, so the rmx-vps playbook is unchanged. Deployed 2026-11-06 20:28–20:30 UTC by the `production` deploy job (PR [#26](https://github.com/rmx-lt/rmx-backend-probe/pull/26)): image `sha-8074241`, replacing `sha-5e6d9c2` (Rust); the job reported `probe-app healthy`.
 - *Why:* the production backend will be Go (decided 2026-11-02); the probe rehearses that stack first.
 - *Differences on the server:* the image is a static Go binary (26 MB) on `distroless/static` with `GOMEMLIMIT=40MiB` (the container keeps `mem_limit: 64m`); log level comes from `LOG_LEVEL`, and the playbook's `RUST_LOG: info` is now ignored (harmless, can be removed); the server's MQTT client speaks MQTT 5 (Mosquitto serves both versions); migrations now run with goose, and the existing probe database is adopted on the first start (the old `_sqlx_migrations` table stays).
 - *Backup:* the nightly `rmx-ci` backup / the deploy artifact of the last deploy; the schema is unchanged, so no data migration happens.
