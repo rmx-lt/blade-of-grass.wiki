@@ -74,3 +74,7 @@ blade-of-grass/            ← meta repo
 The wiki is a git repo: `git clone https://github.com/rmx-lt/blade-of-grass.wiki.git`, edit the Markdown pages, commit and push (or use the web editor). Page names are file names; link pages as `[text](Page-Name)`. Mark facts measured on hardware with what was verified and when, as the modem pages do.
 
 Tasks and open questions don't go here: they are issues on the [project](https://github.com/orgs/rmx-lt/projects/1).
+
+## License
+
+Code and documentation are licensed under [Apache-2.0](https://github.com/rmx-lt/blade-of-grass/blob/development/LICENSE).
