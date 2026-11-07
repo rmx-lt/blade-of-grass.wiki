@@ -1,24 +1,27 @@
-**[Home](Home)** · [Project board](https://github.com/orgs/rmx-lt/projects/1)
+**Project**
+- [Home](Home)
+- [Wiki-Policy](Wiki-Policy)
+- [Project board](https://github.com/orgs/rmx-lt/projects/1)
 
-**Server (rmx-server-infra)**
-- [Server](Server)
-- [Ansible: setup as code](Server-Ansible)
-- [Server changelog](Server-Changelog)
-
-**Backend**
-- [Backend probe](Backend-Probe)
+**Server**
+- [Server-Infra](Server-Infra)
+- [Server-Infra-Ansible](Server-Infra-Ansible)
+- [Server-App](Server-App)
+- [Server-App-Probe](Server-App-Probe)
 
 **Mower**
-- [Mower hardware](Mower-Hardware)
+- [Mower-Hardware](Mower-Hardware)
+- [Mower-Autopilot](Mower-Autopilot)
+- [Mower-Gateway](Mower-Gateway)
 
-**Modem probe (LTE link)**
-- [Modem probe](Modem-Probe)
-- [Knowledge index](Modem-Knowledge)
-- [Board hardware](Modem-Board-Hardware)
-- [SIM7600 modem](Modem-SIM7600)
-- [ESP-IDF environment](Modem-ESP-IDF-Environment)
-- [esp_modem + PPP](Modem-PPP)
-- [Server contract](Modem-Server-Contract)
-- [Plan and decisions](Modem-Plan)
-- [Tools](Modem-Tools)
-- [Sources](Modem-Sources)
+**Gateway probe (LTE link)**
+- [Mower-Gateway-Probe](Mower-Gateway-Probe)
+- [Knowledge index](Mower-Gateway-Probe-Knowledge)
+- [Board hardware](Mower-Gateway-Probe-Board-Hardware)
+- [SIM7600 modem](Mower-Gateway-Probe-SIM7600)
+- [ESP-IDF environment](Mower-Gateway-Probe-ESP-IDF-Environment)
+- [esp_modem + PPP](Mower-Gateway-Probe-PPP)
+- [Server contract](Mower-Gateway-Probe-Server-Contract)
+- [Plan and decisions](Mower-Gateway-Probe-Plan)
+- [Tools](Mower-Gateway-Probe-Tools)
+- [Sources](Mower-Gateway-Probe-Sources)

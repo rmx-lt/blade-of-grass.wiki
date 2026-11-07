@@ -1,3 +1,5 @@
+> **Not yet in production.** This page has changes merged into `development` that are not deployed yet: [diff](https://github.com/rmx-lt/blade-of-grass/compare/production...development).
+
 # Blade of Grass
 
 An open source **robotic lawn mower** project: the mower, a cloud server it talks to, and a client app to watch and control it.
@@ -8,12 +10,12 @@ This wiki holds the project's knowledge. Work is planned in issues on the **[Bla
 
 | Part | Repo | What it is | Wiki |
 |---|---|---|---|
-| **rmx-server** | [rmx-server-infra](https://github.com/rmx-lt/rmx-server-infra) | Server infrastructure: hardened Ubuntu VPS, Docker Compose, Caddy (HTTPS, secure WebSockets), Mosquitto (MQTT over TLS) | [Server](Server) · [Ansible](Server-Ansible) · [Changelog](Server-Changelog) |
-| | [rmx-server-app-probe](https://github.com/rmx-lt/rmx-server-app-probe) | Learning / diagnostic Go service: a minimal MQTT → Postgres → HTTP/WSS stack that rehearses the backend toolchain and tests the server end to end | [Backend-Probe](Backend-Probe) |
-| | [rmx-server-app](https://github.com/rmx-lt/rmx-server-app) | Production app: Go backend (telemetry ingest, TimescaleDB storage, REST/WebSocket API) and React/TypeScript frontend to monitor and control the mower | — |
-| **rmx-mower** | [rmx-mower-autopilot](https://github.com/rmx-lt/rmx-mower-autopilot) | Mower firmware on the ESP32-P4 board: sensors, motion and blade control, safety | [Mower-Hardware](Mower-Hardware) |
-| | [rmx-mower-gateway](https://github.com/rmx-lt/rmx-mower-gateway) | Comms firmware on the modem board: LTE, MQTT link to the server, link to the P4 | [Mower-Hardware](Mower-Hardware) |
-| | [rmx-mower-gateway-probe](https://github.com/rmx-lt/rmx-mower-gateway-probe) | Learning / diagnostic firmware for the mower's LTE link: ESP32 + SIM7600G-H talking MQTT over TLS and HTTPS to the backend probe | [Modem-Probe](Modem-Probe) · [Knowledge](Modem-Knowledge) |
+| **rmx-server** | [rmx-server-infra](https://github.com/rmx-lt/rmx-server-infra) | Server infrastructure: hardened Ubuntu VPS, Docker Compose, Caddy (HTTPS, secure WebSockets), Mosquitto (MQTT over TLS) | [Server-Infra](Server-Infra) · [Server-Infra-Ansible](Server-Infra-Ansible) |
+| | [rmx-server-app-probe](https://github.com/rmx-lt/rmx-server-app-probe) | Learning / diagnostic Go service: a minimal MQTT → Postgres → HTTP/WSS stack that rehearses the backend toolchain and tests the server end to end | [Server-App-Probe](Server-App-Probe) |
+| | [rmx-server-app](https://github.com/rmx-lt/rmx-server-app) | Production app: Go backend (telemetry ingest, TimescaleDB storage, REST/WebSocket API) and React/TypeScript frontend to monitor and control the mower | [Server-App](Server-App) |
+| **rmx-mower** | [rmx-mower-autopilot](https://github.com/rmx-lt/rmx-mower-autopilot) | Mower firmware on the ESP32-P4 board: sensors, motion and blade control, safety | [Mower-Autopilot](Mower-Autopilot) · [Mower-Hardware](Mower-Hardware) |
+| | [rmx-mower-gateway](https://github.com/rmx-lt/rmx-mower-gateway) | Comms firmware on the modem board: LTE, MQTT link to the server, link to the P4 | [Mower-Gateway](Mower-Gateway) · [Mower-Hardware](Mower-Hardware) |
+| | [rmx-mower-gateway-probe](https://github.com/rmx-lt/rmx-mower-gateway-probe) | Learning / diagnostic firmware for the mower's LTE link: ESP32 + SIM7600G-H talking MQTT over TLS and HTTPS to the backend probe | [Mower-Gateway-Probe](Mower-Gateway-Probe) · [Mower-Gateway-Probe-Knowledge](Mower-Gateway-Probe-Knowledge) |
 
 What is done, next and planned: the [project board](https://github.com/orgs/rmx-lt/projects/1).
 
@@ -53,11 +55,10 @@ flowchart LR
 
 ## Local layout
 
-The component repos and this wiki are cloned inside the blade-of-grass repo folder (its `.gitignore` excludes them):
+The component repos are cloned inside the blade-of-grass repo folder (its `.gitignore` excludes them):
 
 ```
 blade-of-grass/            ← meta repo
-├── blade-of-grass.wiki/   ← this wiki (git clone https://github.com/rmx-lt/blade-of-grass.wiki.git)
 ├── rmx-server/
 │   ├── rmx-server-infra/
 │   ├── rmx-server-app/
@@ -70,9 +71,7 @@ blade-of-grass/            ← meta repo
 
 ## Editing this wiki
 
-The wiki is a git repo: `git clone https://github.com/rmx-lt/blade-of-grass.wiki.git`, edit the Markdown pages, commit and push (or use the web editor). Page names are file names; link pages as `[text](Page-Name)`. Mark facts measured on hardware with what was verified and when, as the modem pages do.
-
-Tasks and open questions don't go here: they are issues on the [project](https://github.com/orgs/rmx-lt/projects/1).
+Pages live in each repo's `wiki/` folder and change by pull request. The rules are in [Wiki-Policy](Wiki-Policy).
 
 ## License
 
