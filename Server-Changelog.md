@@ -4,6 +4,13 @@ Newest entries at the top. Times in UTC. For each change, record **what**, **why
 
 ---
 
+## 2026-11-07 — Deploy: license and new repo names (applied)
+
+- *What:* production deploys of [rmx-server-infra#58](https://github.com/rmx-lt/rmx-server-infra/pull/58) (playbook) and [rmx-server-app-probe#34](https://github.com/rmx-lt/rmx-server-app-probe/pull/34) (probe image `sha-bee0769`: Go 1.27.2 base image, client dependency updates). The playbook rewrote the managed config files whose header comments now say `rmx-server-infra` (sshd, unattended-upgrades, fail2ban); content otherwise unchanged.
+- *Why:* finish the repo restructure ([blade-of-grass#21](https://github.com/rmx-lt/blade-of-grass/issues/21)).
+- *Checked:* both workflows green; `/opt/rmx-vps` at the merge commit with origin `rmx-server-infra`; all four containers up, probe-app and probe-db healthy; `https://api.rmx.lt/probe/health` returns 200.
+- *Undo:* revert the merge on `production` in the matching repo; the deploy runs again.
+
 ## 2026-11-07 — Server checkout origin switched to rmx-server-infra
 
 - *What:* in `/opt/rmx-vps` (user rmx), `git remote set-url origin git@github-rmx-vps:rmx-lt/rmx-server-infra.git`, then `git fetch`. Branch `production` still tracks `origin/production`. The playbook sets the same URL from now on ([rmx-server-infra#57](https://github.com/rmx-lt/rmx-server-infra/pull/57), `roles/stack/tasks/repo.yml`).
