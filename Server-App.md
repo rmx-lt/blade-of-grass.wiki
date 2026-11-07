@@ -5,6 +5,7 @@
 [rmx-server-app](https://github.com/rmx-lt/rmx-server-app) is the production app of the server: a Go backend (telemetry ingest from the mower over MQTT, TimescaleDB storage, REST/WebSocket API) and a React/TypeScript frontend to monitor and control the mower. It runs on the VPS set up by [Server-Infra](Server-Infra).
 
 **Status:** no code yet. Experiments come first in [rmx-server-app-probe](https://github.com/rmx-lt/rmx-server-app-probe).
+The mower ↔ backend protocol it will implement is planned in [blade-of-grass#6](https://github.com/rmx-lt/blade-of-grass/issues/6).
 
 ## Related pages
 
