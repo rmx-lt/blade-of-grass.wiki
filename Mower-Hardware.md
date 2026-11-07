@@ -43,3 +43,4 @@ P4 firmware updates go over this link into the P4's OTA slot, with rollback.
 ## More
 
 Board pinouts and the full lesson are in the private ESP knowledge hub (`jRmx0/esp-knowledge`, local `C:\Repos\esp-knowledge`): `boards/t-sim7600.md`, `boards/jc-esp32p4-m3-dev.md`, `lessons/2026-10-22-modem-to-p4-link.md`. Board facts that are reusable beyond this project go there; mower-specific decisions go here.
+Direct edit test (to be overwritten).
