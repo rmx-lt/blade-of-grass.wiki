@@ -4,6 +4,13 @@ Newest entries at the top. Times in UTC. For each change, record **what**, **why
 
 ---
 
+## 2026-11-07 — Server checkout origin switched to rmx-server-infra
+
+- *What:* in `/opt/rmx-vps` (user rmx), `git remote set-url origin git@github-rmx-vps:rmx-lt/rmx-server-infra.git`, then `git fetch`. Branch `production` still tracks `origin/production`. The playbook sets the same URL from now on ([rmx-server-infra#57](https://github.com/rmx-lt/rmx-server-infra/pull/57), `roles/stack/tasks/repo.yml`).
+- *Why:* the repo was renamed (entry below); the old URL only worked through GitHub's redirect.
+- *Backup:* none needed, one git config value.
+- *Undo:* `git -C /opt/rmx-vps remote set-url origin git@github-rmx-vps:rmx-lt/rmx-vps.git` (works while the redirect exists).
+
 ## 2026-11-07 — Repos renamed: rmx-vps → rmx-server-infra, rmx-backend-probe → rmx-server-app-probe
 
 - *What:* the two server repos were renamed on GitHub as part of the repo restructure ([blade-of-grass#21](https://github.com/rmx-lt/blade-of-grass/issues/21), Epic [blade-of-grass#17](https://github.com/rmx-lt/blade-of-grass/issues/17)). Nothing on the server changed: the checkout stays at `/opt/rmx-vps` with origin `git@github-rmx-vps:rmx-lt/rmx-vps.git`, and the probe image keeps its name `ghcr.io/rmx-lt/rmx-backend-probe`.

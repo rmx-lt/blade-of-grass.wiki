@@ -3,7 +3,7 @@
 Component: `espressif/esp_modem` **2.1.0** (registry) · source + examples:
 `C:\Repos\esp-protocols\components\esp_modem` · docs:
 <https://docs.espressif.com/projects/esp-protocols/esp_modem/docs/latest/index.html>.
-Working reference code: [`tools/ppp_smoke/main/ppp_smoke.c`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/development/tools/ppp_smoke/main/ppp_smoke.c).
+Working reference code: [`tools/ppp_smoke/main/ppp_smoke.c`](https://github.com/rmx-lt/rmx-mower-gateway-probe/blob/development/tools/ppp_smoke/main/ppp_smoke.c).
 
 ## Why PPP
 

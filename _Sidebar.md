@@ -1,6 +1,6 @@
 **[Home](Home)** · [Project board](https://github.com/orgs/rmx-lt/projects/1)
 
-**Server (rmx-vps)**
+**Server (rmx-server-infra)**
 - [Server](Server)
 - [Ansible: setup as code](Server-Ansible)
 - [Server changelog](Server-Changelog)

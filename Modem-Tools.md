@@ -4,11 +4,11 @@ Diagnostic firmware and scripts for the LilyGo T-SIM7600. All were run on the re
 
 | Tool | What it does |
 |---|---|
-| [`at_bridge/`](https://github.com/rmx-lt/rmx-mower-modem-probe/tree/development/tools/at_bridge) | ESP-IDF app: powers the modem with the board's pin sequence, then bridges USB console ⇄ modem UART (like LilyGo's ATdebug). |
-| [`at_session.py`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/development/tools/at_session.py) | Host script: resets the ESP, waits for `at_bridge`, sends AT commands, prints replies. |
-| [`serial_log.py`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/development/tools/serial_log.py) | Host script: resets the ESP and prints its log (`COM6 [seconds] [--until TEXT]`). |
-| [`mqtt_cmd.ps1`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/development/tools/mqtt_cmd.ps1) | Host script: sends a remote command to the probe firmware (`mower/probe-device/cmd`, login `app`) and prints the reply from `…/cmd/ack`. |
-| [`ppp_smoke/`](https://github.com/rmx-lt/rmx-mower-modem-probe/tree/development/tools/ppp_smoke) | ESP-IDF app: esp_modem PPP → HTTPS GET `api.rmx.lt/probe/health` → MQTTS to `mqtt.rmx.lt:8883` with a fake login (expects CONNACK 5). The reference for the probe firmware. |
+| [`at_bridge/`](https://github.com/rmx-lt/rmx-mower-gateway-probe/tree/development/tools/at_bridge) | ESP-IDF app: powers the modem with the board's pin sequence, then bridges USB console ⇄ modem UART (like LilyGo's ATdebug). |
+| [`at_session.py`](https://github.com/rmx-lt/rmx-mower-gateway-probe/blob/development/tools/at_session.py) | Host script: resets the ESP, waits for `at_bridge`, sends AT commands, prints replies. |
+| [`serial_log.py`](https://github.com/rmx-lt/rmx-mower-gateway-probe/blob/development/tools/serial_log.py) | Host script: resets the ESP and prints its log (`COM6 [seconds] [--until TEXT]`). |
+| [`mqtt_cmd.ps1`](https://github.com/rmx-lt/rmx-mower-gateway-probe/blob/development/tools/mqtt_cmd.ps1) | Host script: sends a remote command to the probe firmware (`mower/probe-device/cmd`, login `app`) and prints the reply from `…/cmd/ack`. |
+| [`ppp_smoke/`](https://github.com/rmx-lt/rmx-mower-gateway-probe/tree/development/tools/ppp_smoke) | ESP-IDF app: esp_modem PPP → HTTPS GET `api.rmx.lt/probe/health` → MQTTS to `mqtt.rmx.lt:8883` with a fake login (expects CONNACK 5). The reference for the probe firmware. |
 
 ## Build and flash (PowerShell)
 

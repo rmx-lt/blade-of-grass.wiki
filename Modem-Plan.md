@@ -2,8 +2,8 @@
 
 ## Goal
 
-`rmx-mower-modem-probe`: ESP-IDF firmware on the T-SIM7600 that connects over LTE to
-rmx-server and talks to **rmx-backend-probe** over **MQTT over TLS** (`mqtt.rmx.lt:8883`) and
+`rmx-mower-gateway-probe`: ESP-IDF firmware on the T-SIM7600 that connects over LTE to
+rmx-server and talks to **rmx-server-app-probe** over **MQTT over TLS** (`mqtt.rmx.lt:8883`) and
 **HTTPS** (`api.rmx.lt/probe/…`). It is the device-side rehearsal of the future rmx-mower link.
 
 ## What is already proven on the hardware (2026-10-19)
@@ -94,12 +94,12 @@ PC sender: `tools/mqtt_cmd.ps1` (login `app`, the backend role, via `mosquitto_r
   version 0.2.1, partition `ota_1`, confirmed true; ~3 min from command to confirmed. A second
   `ota -Version 0.2.1` → `same_version`. VPS: `/fw/` without login → 401.
 - Failure paths (bad image, crash on boot, link lost mid-download, wrong key, power cut) are not
-  verified on the board yet: [rmx-mower-modem-probe#15](https://github.com/rmx-lt/rmx-mower-modem-probe/issues/15).
+  verified on the board yet: [rmx-mower-gateway-probe#15](https://github.com/rmx-lt/rmx-mower-gateway-probe/issues/15).
 
 Open work is tracked as issues on the [Blade of Grass project](https://github.com/orgs/rmx-lt/projects/1):
-reconnect under real signal loss ([#16](https://github.com/rmx-lt/rmx-mower-modem-probe/issues/16)), secrets in NVS instead of sdkconfig ([#17](https://github.com/rmx-lt/rmx-mower-modem-probe/issues/17)),
-certificate date checks after SNTP ([#18](https://github.com/rmx-lt/rmx-mower-modem-probe/issues/18)), CMUX / power saving / modem MQTT AT path ([#19](https://github.com/rmx-lt/rmx-mower-modem-probe/issues/19)),
-OTA failure paths ([#15](https://github.com/rmx-lt/rmx-mower-modem-probe/issues/15)).
+reconnect under real signal loss ([#16](https://github.com/rmx-lt/rmx-mower-gateway-probe/issues/16)), secrets in NVS instead of sdkconfig ([#17](https://github.com/rmx-lt/rmx-mower-gateway-probe/issues/17)),
+certificate date checks after SNTP ([#18](https://github.com/rmx-lt/rmx-mower-gateway-probe/issues/18)), CMUX / power saving / modem MQTT AT path ([#19](https://github.com/rmx-lt/rmx-mower-gateway-probe/issues/19)),
+OTA failure paths ([#15](https://github.com/rmx-lt/rmx-mower-gateway-probe/issues/15)).
 
 ## Firmware structure (implemented)
 
@@ -119,7 +119,7 @@ Kconfig.projbuild   APN, MQTT user/password, HTTPS user/password (values in sdkc
 partitions.csv      16 MB layout with OTA slots
 ```
 
-Start from [`tools/ppp_smoke/main/ppp_smoke.c`](https://github.com/rmx-lt/rmx-mower-modem-probe/blob/development/tools/ppp_smoke/main/ppp_smoke.c).
+Start from [`tools/ppp_smoke/main/ppp_smoke.c`](https://github.com/rmx-lt/rmx-mower-gateway-probe/blob/development/tools/ppp_smoke/main/ppp_smoke.c).
 
 MQTT client settings to start with:
 - `broker.address.uri = "mqtts://mqtt.rmx.lt:8883"`, `broker.verification.crt_bundle_attach = esp_crt_bundle_attach`
@@ -132,7 +132,7 @@ MQTT client settings to start with:
 
 ## Decisions (answered by the user 2026-10-19)
 
-1. **MQTT login**: a dedicated Mosquitto user **`probe-device`** (rmx-vps branch
+1. **MQTT login**: a dedicated Mosquitto user **`probe-device`** (rmx-server-infra branch
    `probe-device-login`). ACL: write `probe/req/probe-device`; read `probe/res/probe-device`,
    `probe/events/#`, `probe/status/#` (plus the `mower/probe-device/#` pattern every login gets).
 2. **HTTPS login**: a dedicated web user **`probe-device`** (`probe-server create-user`).
@@ -143,8 +143,8 @@ MQTT client settings to start with:
    status topic the ACL lets `probe-device` write.
 5. Remote commands from the PC use the existing `app` login (no new VPS user).
 
-Open questions: modem firmware update B04 → B06 ([#20](https://github.com/rmx-lt/rmx-mower-modem-probe/issues/20)); whether the probe should
-exercise the real `mower/mower-01/…` topics ([#21](https://github.com/rmx-lt/rmx-mower-modem-probe/issues/21)).
+Open questions: modem firmware update B04 → B06 ([#20](https://github.com/rmx-lt/rmx-mower-gateway-probe/issues/20)); whether the probe should
+exercise the real `mower/mower-01/…` topics ([#21](https://github.com/rmx-lt/rmx-mower-gateway-probe/issues/21)).
 
 ## Risks / gotchas to remember
 

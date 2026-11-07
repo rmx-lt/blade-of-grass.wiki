@@ -1,20 +1,20 @@
-# rmx-backend-probe
+# rmx-server-app-probe
 
 A small learning and diagnostic project for **Blade of Grass**, an open-source
 robotic lawn mower. It rehearses the full production workflow of the future
-`rmx-backend` (Go) and `rmx-client` (React + Bun) on a toy problem:
+`rmx-server-app` (Go backend, React frontend) on a toy problem:
 
 > A web page with a live table `records(time, connection_type, value)` and full
 > CRUD over a selectable transport (**HTTPS REST** or **WSS**), plus the same
 > CRUD for devices over **MQTT** (like the LTE modem probe in
-> `rmx-mower-modem-probe`). Every change is logged to a TimescaleDB hypertable
+> `rmx-mower-gateway-probe`). Every change is logged to a TimescaleDB hypertable
 > and pushed live to every open page, whatever transport made it.
 
 The same stack as production: a Go server (`net/http`, pgx, goose, paho.golang,
 coder/websocket), a TypeScript + React client on Bun's bundler, TimescaleDB,
 Mosquitto, GitHub Actions, images on GHCR. The probe was written in Rust first
 and ported to Go in November 2026, when the backend language was decided
-(rmx-backend-probe#24).
+(rmx-server-app-probe#24).
 
 ## Contents
 
@@ -154,7 +154,7 @@ answers only on `<prefix>/res/<id>` for the id it got the request on.
 
 ## Login and sessions
 
-The probe rehearses how production (`rmx-backend` + `rmx-client`) should log
+The probe rehearses how production (`rmx-server-app`) should log
 people in. Code: `crates/probe-server/src/auth/` and
 `client/src/components/LoginForm.tsx`.
 
@@ -381,7 +381,7 @@ Dockerfile's base images.
 
 ## Deployment
 
-This is the contract the VPS side (repo `rmx-vps`) can rely on.
+This is the contract the VPS side (repo `rmx-server-infra`) can rely on.
 
 **Image:** `ghcr.io/rmx-lt/rmx-backend-probe`, public, linux/amd64.
 
@@ -455,7 +455,7 @@ removed (an old `MQTT_WS_URL` in the environment is ignored).
 job, the `deploy` job in `ci.yml` connects over SSH as the VPS user `deploy`
 and sends only the tag `sha-<short>`. That user's key is restricted to one
 forced command, the script `rmx-deploy-probe` (source:
-[rmx-vps `services/probe/deploy/`](https://github.com/rmx-lt/rmx-vps/tree/development/services/probe/deploy)).
+[rmx-server-infra `services/probe/deploy/`](https://github.com/rmx-lt/rmx-server-infra/tree/development/services/probe/deploy)).
 It checks the tag, pulls the image, restarts `probe-app`, waits for
 `/probe/health`, and rolls back to the previous tag if the new one isn't
 healthy (the job then fails). If the probe is switched off on the VPS, the
@@ -463,8 +463,8 @@ tag is only recorded, not started.
 
 Repository secrets: `DEPLOY_HOST`, `DEPLOY_SSH_KEY` (the private key),
 `DEPLOY_KNOWN_HOSTS` (the VPS's ed25519 host-key line, pinned). Rotating the
-key is described on the wiki page [Server](Server#probe-rmx-backend-probe) (§10, "Probe").
+key is described on the wiki page [Server](Server#probe-rmx-server-app-probe) (§10, "Probe").
 
 ## License
 
-[Apache-2.0](https://github.com/rmx-lt/rmx-backend-probe/blob/main/LICENSE).
+[Apache-2.0](https://github.com/rmx-lt/rmx-server-app-probe/blob/development/LICENSE).

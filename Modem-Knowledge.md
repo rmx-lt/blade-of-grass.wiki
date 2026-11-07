@@ -43,4 +43,4 @@ GNSS       "gps": true on create/https_create; AT via esp_modem_pause_net (~2 s,
 | `C:\Repos\LilyGo-Modem-Series` | vendor repo: docs, schematic `schematic/esp32/T-SIM7600X-V1.3.pdf`, SIMCom PDFs in `datasheet/SIM7600X/`, Arduino examples (`examples/*/utilities.h` has pin maps), TinyGSM fork (`lib/TinyGSM/src/TinyGsmClientSIM7600.h`, `TinyGsmMqttA76xx.h`, `TinyGsmHttpsComm.h` = proven AT sequences) |
 | `C:\Repos\esp-protocols\components\esp_modem` | esp_modem source, docs (`docs/`), examples `pppos_client`, `simple_cmux_client`, `modem_console`, `modem_tcp_client` |
 | `C:\esp\v6.1\esp-idf` | ESP-IDF; cert bundle `components/mbedtls/esp_crt_bundle/cacrt_all.pem` |
-| `C:\Projects\blade-of-grass\rmx-server` | `CLAUDE.md`, `rmx-backend-probe` (server code + protocol), `rmx-vps` (Caddy, Mosquitto config) |
+| `C:\Projects\blade-of-grass\rmx-server` | `CLAUDE.md`, `rmx-server-app-probe` (server code + protocol), `rmx-server-infra` (Caddy, Mosquitto config) |

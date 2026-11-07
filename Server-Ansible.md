@@ -11,7 +11,7 @@ An empty Ubuntu 24.04 VPS becomes RMX-SERVER with one command. The playbook desc
 | `docker` | Docker Engine + Compose from Docker's apt repo (key fingerprint checked) |
 | `stack` | the clone in `/opt/rmx-vps`, the secrets of Caddy / Mosquitto / probe, cert-sync timer, deploy script, `docker compose up`, then a smoke test |
 
-Everything [Server](Server) §3–§10 did by hand is in these roles. Settings that aren't secret are in [`group_vars/all/vars.yml`](https://github.com/rmx-lt/rmx-vps/blob/development/ansible/group_vars/all/vars.yml); secrets are in `group_vars/all/vault.yml`, encrypted.
+Everything [Server](Server) §3–§10 did by hand is in these roles. Settings that aren't secret are in [`group_vars/all/vars.yml`](https://github.com/rmx-lt/rmx-server-infra/blob/development/ansible/group_vars/all/vars.yml); secrets are in `group_vars/all/vault.yml`, encrypted.
 
 ## The vault
 
@@ -26,7 +26,7 @@ git add group_vars/all/vault.yml && git commit -m "Vault" && git push
 ansible-vault edit group_vars/all/vault.yml           # change a value later
 ```
 
-Template with every field: [`group_vars/all/vault.yml.example`](https://github.com/rmx-lt/rmx-vps/blob/development/ansible/group_vars/all/vault.yml.example). Do not commit an unencrypted `vault.yml`: CI fails the pull request if the file doesn't start with `$ANSIBLE_VAULT`.
+Template with every field: [`group_vars/all/vault.yml.example`](https://github.com/rmx-lt/rmx-server-infra/blob/development/ansible/group_vars/all/vault.yml.example). Do not commit an unencrypted `vault.yml`: CI fails the pull request if the file doesn't start with `$ANSIBLE_VAULT`.
 
 ## Build a server from empty
 
@@ -34,14 +34,14 @@ Template with every field: [`group_vars/all/vault.yml.example`](https://github.c
 2. Open the dashboard terminal (root) and run:
 
    ```bash
-   curl -fsSL https://raw.githubusercontent.com/rmx-lt/rmx-vps/production/ansible/bootstrap.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/rmx-lt/rmx-server-infra/production/ansible/bootstrap.sh | bash
    ```
 
    It installs git and Ansible, clones this repo to `/opt/rmx-vps`, asks for the vault password and runs the playbook on the server itself. About 10 minutes.
    If it stops with "Could not get lock /var/lib/dpkg/lock-frontend", the fresh image is still running its first-boot update. Wait until `pgrep -x apt-get` prints nothing, then run the line again. The package step prints nothing for a few minutes: don't interrupt it.
 3. Check: the smoke test at the end of the run answers for the sites, `/fw/` login and MQTT's TLS port (passing tasks are not printed; look for `failed=0`). Then `ssh rmx-vps` from the PC (the host key is the same as before, so no warning). Until the playbook has run, the fresh image has its own host key: don't `ssh-keygen -R`, just wait.
 4. Start the probe: `bash /opt/rmx-vps/ansible/bootstrap.sh -e probe=on`.
-5. Get the data back (probe database, Mosquitto store, firmware images, probe tag). On the PC, download the newest `rmx-backup-<sha>` artifact of the `deploy` workflow (`gh run download <run-id> -R rmx-lt/rmx-vps`), decrypt it with `age -d -i age.key -o backup.tar.gz <file>` (in PowerShell never `>`: it corrupts binary files), then:
+5. Get the data back (probe database, Mosquitto store, firmware images, probe tag). On the PC, download the newest `rmx-backup-<sha>` artifact of the `deploy` workflow (`gh run download <run-id> -R rmx-lt/rmx-server-infra`), decrypt it with `age -d -i age.key -o backup.tar.gz <file>` (in PowerShell never `>`: it corrupts binary files), then:
 
    ```bash
    scp backup.tar.gz rmx-vps:/tmp/
@@ -75,7 +75,7 @@ Branches: `feat/*` → PR → `development` → PR → `production`. Both stable
 
 Feature branches are named `feat/<issue#>-slug`, and are deleted when their PR is merged (the repo deletes them automatically).
 
-| When | What runs ([`ansible.yml`](https://github.com/rmx-lt/rmx-vps/blob/development/.github/workflows/ansible.yml), [`deploy.yml`](https://github.com/rmx-lt/rmx-vps/blob/development/.github/workflows/deploy.yml)) |
+| When | What runs ([`ansible.yml`](https://github.com/rmx-lt/rmx-server-infra/blob/development/.github/workflows/ansible.yml), [`deploy.yml`](https://github.com/rmx-lt/rmx-server-infra/blob/development/.github/workflows/deploy.yml)) |
 |---|---|
 | every PR and push | syntax, ansible-lint, vault encrypted · `test/container-test.sh` builds the server from empty in a container, a second run must change nothing, `--check` must see a manual change · `test/db-roundtrip.sh` backs up and restores a throwaway TimescaleDB and a Mosquitto store |
 | push to `production` | encrypted backup → `ansible --check --diff` → `ansible apply` (with its own smoke test) → smoke test from outside |
@@ -90,7 +90,7 @@ Feature branches are named `feat/<issue#>-slug`, and are deleted when their PR i
 2. `ssh-keygen -t ed25519 -N "" -C rmx-vps-ci -f ci_key`. Put the **public** half in the vault as `vault_ci_ssh_key`, the **private** half in the environment secret `CI_SSH_KEY`, then delete both files.
 3. `age-keygen -o age.key` on the PC: the public key (`age1…`) is the secret `AGE_PUBLIC_KEY`; keep `age.key` in the password manager.
 4. `VAULT_PASSWORD` = the Ansible Vault password; `CI_KNOWN_HOSTS` = `45.81.252.43 ` + the first two fields of `/etc/ssh/ssh_host_ed25519_key.pub`.
-5. Apply once by hand (`./bootstrap.sh`) so the `ci` user and `rmx-ci` exist. The server's clone does not have to be switched by hand: the first deploy runs `git checkout -B production <sha>` itself (`rmx-ci`). On a server that was **not** built by `bootstrap.sh`, install `ansible-core` first (`sudo apt install -y ansible-core`); `bootstrap.sh` does it on a fresh one, and the `base` role keeps it (and `python3-apt`) installed from then on ([rmx-vps#17](https://github.com/rmx-lt/rmx-vps/issues/17)).
+5. Apply once by hand (`./bootstrap.sh`) so the `ci` user and `rmx-ci` exist. The server's clone does not have to be switched by hand: the first deploy runs `git checkout -B production <sha>` itself (`rmx-ci`). On a server that was **not** built by `bootstrap.sh`, install `ansible-core` first (`sudo apt install -y ansible-core`); `bootstrap.sh` does it on a fresh one, and the `base` role keeps it (and `python3-apt`) installed from then on ([rmx-server-infra#17](https://github.com/rmx-lt/rmx-server-infra/issues/17)).
 
 **What the CI key can do.** Its `authorized_keys` line forces `sudo rmx-ci "$SSH_ORIGINAL_COMMAND"`, and sudoers only allows `backup`, `check:<40 hex>` and `apply:<40 hex>`: no shell, no forwarding. `apply` first checks that the commit is on `origin/production`. Still, whoever can push to `production` or edit the workflow can run any playbook as root, so branch protection is the real boundary. If a bad deploy locks you out: provider dashboard terminal (root), fix and `./bootstrap.sh`, or reinstall and run `bootstrap.sh`.
 
