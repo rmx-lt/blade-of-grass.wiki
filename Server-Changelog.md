@@ -4,6 +4,15 @@ Newest entries at the top. Times in UTC. For each change, record **what**, **why
 
 ---
 
+## 2026-11-07 — Repos renamed: rmx-vps → rmx-server-infra, rmx-backend-probe → rmx-server-app-probe
+
+- *What:* the two server repos were renamed on GitHub as part of the repo restructure ([blade-of-grass#21](https://github.com/rmx-lt/blade-of-grass/issues/21), Epic [blade-of-grass#17](https://github.com/rmx-lt/blade-of-grass/issues/17)). Nothing on the server changed: the checkout stays at `/opt/rmx-vps` with origin `git@github-rmx-vps:rmx-lt/rmx-vps.git`, and the probe image keeps its name `ghcr.io/rmx-lt/rmx-backend-probe`.
+- *Why:* one naming scheme for all repos: `rmx-server-*` and `rmx-mower-*`.
+- *Checked:* before and after the rename, `git ls-remote` and `git fetch` from `/opt/rmx-vps` with the deploy key worked; GitHub redirects the old name over SSH too, and the new URL works as well. Rulesets, the `production` environment secrets of rmx-server-infra and the deploy secrets of rmx-server-app-probe carried over. CI on `development` was re-run after the rename and passed in both repos (rmx-server-infra: check, container, db-roundtrip; rmx-server-app-probe: Go, client, integration tests, Docker image).
+- *Follow-up:* update the hard-coded old names (origin URL in `roles/stack/tasks/repo.yml`, docs) in [blade-of-grass#23](https://github.com/rmx-lt/blade-of-grass/issues/23). Never create a new repo named `rmx-vps` or `rmx-backend-probe`: that would break the redirect the server relies on.
+- *Backup:* not needed (no server change).
+- *Undo:* rename the repos back in Settings → General.
+
 ## 2026-11-06 — Probe server rewritten in Go (applied)
 
 - *What:* the rmx-backend-probe server is ported from Rust to Go ([rmx-backend-probe#24](https://github.com/rmx-lt/rmx-backend-probe/issues/24), [PR #25](https://github.com/rmx-lt/rmx-backend-probe/pull/25)). Same image name, port, environment variables, `/app/probe-server healthcheck` and routes, so the rmx-vps playbook is unchanged. Deployed 2026-11-06 20:28–20:30 UTC by the `production` deploy job (PR [#26](https://github.com/rmx-lt/rmx-backend-probe/pull/26)): image `sha-8074241`, replacing `sha-5e6d9c2` (Rust); the job reported `probe-app healthy`.
