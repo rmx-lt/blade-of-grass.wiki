@@ -1,1 +1,1 @@
-This page moved to [Mower-Gateway-Probe-ESP-IDF-Environment](Mower-Gateway-Probe-ESP-IDF-Environment).
+This page moved to [Mower-Gateway-ESP-IDF-Environment](Mower-Gateway-ESP-IDF-Environment).

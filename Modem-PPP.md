@@ -1,1 +1,1 @@
-This page moved to [Mower-Gateway-Probe-PPP](Mower-Gateway-Probe-PPP).
+This page moved to [Mower-Gateway-PPP](Mower-Gateway-PPP).

@@ -1,1 +1,1 @@
-This page moved to [Mower-Gateway-Probe-Tools](Mower-Gateway-Probe-Tools).
+This page moved to [Mower-Gateway-Tools](Mower-Gateway-Tools).

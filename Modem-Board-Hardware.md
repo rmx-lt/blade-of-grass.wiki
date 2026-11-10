@@ -1,1 +1,1 @@
-This page moved to [Mower-Gateway-Probe-Board-Hardware](Mower-Gateway-Probe-Board-Hardware).
+This page moved to [Mower-Gateway-Board-Hardware](Mower-Gateway-Board-Hardware).

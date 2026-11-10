@@ -1,1 +1,1 @@
-This page moved to [Mower-Gateway-Probe-Server-Contract](Mower-Gateway-Probe-Server-Contract).
+This page moved to [Mower-Gateway-Server-Contract](Mower-Gateway-Server-Contract).

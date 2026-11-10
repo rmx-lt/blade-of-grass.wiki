@@ -1,1 +1,1 @@
-This page moved to [Mower-Gateway-Probe-Plan](Mower-Gateway-Probe-Plan).
+This page moved to [Mower-Gateway-Plan](Mower-Gateway-Plan).

@@ -1,1 +1,1 @@
-This page moved to [Mower-Gateway-Probe](Mower-Gateway-Probe).
+This page moved to [Mower-Gateway](Mower-Gateway).
