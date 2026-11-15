@@ -1,5 +1,3 @@
-> **Not yet in production.** This page has changes merged into `development` that are not deployed yet: [diff](https://github.com/rmx-lt/rmx-server-infra/compare/production...development).
-
 # Server-Infra (rmx-server-infra): access and hardening
 
 | | |
