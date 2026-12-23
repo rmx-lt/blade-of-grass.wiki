@@ -1,5 +1,3 @@
-> **Not yet in production.** This page has changes merged into `development` that are not deployed yet: [diff](https://github.com/rmx-lt/rmx-server-app/compare/production...development).
-
 # Server-App (rmx-server-app)
 
 The backend and web app of **Blade of Grass**, an open-source robotic lawn mower
