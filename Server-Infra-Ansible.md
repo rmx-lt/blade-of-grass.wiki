@@ -1,5 +1,3 @@
-> **Not yet in production.** This page has changes merged into `development` that are not deployed yet: [diff](https://github.com/rmx-lt/rmx-server-infra/compare/production...development).
-
 # RMX-SERVER as code (Ansible)
 
 An empty Ubuntu 24.04 VPS becomes RMX-SERVER with one command. The playbook describes the **end state**, so it is safe to run again: it changes only what differs, and `--check --diff` shows what it would change without touching anything.
