@@ -1,5 +1,3 @@
-> **Not yet in production.** This page has changes merged into `development` that are not deployed yet: [diff](https://github.com/rmx-lt/rmx-mower-autopilot/compare/production...development).
-
 # Mower autopilot
 
 [rmx-mower-autopilot](https://github.com/rmx-lt/rmx-mower-autopilot) is the firmware of the mower's autopilot board (Guition JC-ESP32P4-M3-DEV, ESP32-P4 + C6). It runs all of the mower firmware:
